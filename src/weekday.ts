@@ -7,24 +7,7 @@ import type {
   Weekday,
   WeekdayNameOptions,
 } from './types.js';
-import { assertValidEthiopianDate, parseDateInput } from './validation.js';
-
-function resolveEthiopianCoords(
-  arg1: DateInput | number,
-  arg2?: number,
-  arg3?: number,
-  fnName = 'getEthiopianWeekday'
-): { year: number; month: number; day: number } {
-  if (typeof arg1 === 'number') {
-    if (typeof arg2 !== 'number' || typeof arg3 !== 'number') {
-      throw new TypeError(
-        `Positional arguments require 3 numbers: ${fnName}(year, month, day).`
-      );
-    }
-    return { year: arg1, month: arg2, day: arg3 };
-  }
-  return parseDateInput(arg1);
-}
+import { assertValidEthiopianDate, resolveDateCoords } from './validation.js';
 
 /**
  * Returns the 0-based weekday index (`0` = Sunday through `6` = Saturday) for an
@@ -42,7 +25,7 @@ export function getEthiopianWeekday(
   arg2?: number,
   arg3?: number
 ): Weekday {
-  const { year, month, day } = resolveEthiopianCoords(arg1, arg2, arg3, 'getEthiopianWeekday');
+  const { year, month, day } = resolveDateCoords(arg1, arg2, arg3, 'getEthiopianWeekday');
   assertValidEthiopianDate(year, month, day);
   const jdn = ethiopianToJDN(year, month, day);
   return ((jdn + 1) % 7) as Weekday;

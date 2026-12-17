@@ -5,10 +5,12 @@ import type {
   CalendarDate,
   DateFormatPattern,
   DateInput,
+  DateTuple,
   EthiopianDateStyle,
+  EthiopianMonth,
   SupportedLocale,
 } from './types.js';
-import { assertValidEthiopianDate, parseDateInput } from './validation.js';
+import { assertValidEthiopianDate, resolveDateCoords } from './validation.js';
 import { getEthiopianWeekdayName } from './weekday.js';
 
 /**
@@ -55,7 +57,7 @@ export interface EthiopianFormatOptions {
  * @throws TypeError or RangeError on invalid month or unsupported locale
  */
 export function getEthiopianMonthName(
-  month: number,
+  month: EthiopianMonth | number,
   options?: MonthNameOptions
 ): string {
   if (typeof month !== 'number' || Number.isNaN(month) || !Number.isInteger(month)) {
@@ -128,11 +130,37 @@ const ETHIOPIAN_TOKEN_REGEX = /\b(YYYY|MMMM|MM|M|DD|D|EEEE)\b/g;
  * @throws TypeError or RangeError on invalid date, unsupported locale, or invalid style/pattern
  */
 export function formatEthiopian(
+  dateString: string,
+  optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string;
+export function formatEthiopian(
+  dateObject: CalendarDate,
+  optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string;
+export function formatEthiopian(
+  dateTuple: DateTuple,
+  optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string;
+export function formatEthiopian(
   input: DateInput,
   optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string;
+export function formatEthiopian(
+  year: number,
+  month: number,
+  day: number,
+  optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string;
+export function formatEthiopian(
+  arg1: DateInput | number,
+  arg2?: number | FormatEthiopianOptions | DateFormatPattern,
+  arg3?: number,
+  arg4?: FormatEthiopianOptions | DateFormatPattern
 ): string {
-  const { year, month, day } = parseDateInput(input);
+  const { year, month, day } = resolveDateCoords(arg1, arg2, arg3, 'formatEthiopian');
   assertValidEthiopianDate(year, month, day);
+
+  const optionsOrPattern = typeof arg1 === 'number' ? arg4 : (arg2 as FormatEthiopianOptions | DateFormatPattern | undefined);
 
   let options: FormatEthiopianOptions;
   if (typeof optionsOrPattern === 'string') {

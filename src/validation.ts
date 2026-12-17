@@ -3,7 +3,7 @@ import {
   MAX_SUPPORTED_YEAR,
   MIN_SUPPORTED_YEAR,
 } from './constants.js';
-import type { CalendarDate } from './types.js';
+import type { CalendarDate, DateInput } from './types.js';
 
 /**
  * Checks whether an Ethiopian calendar year is a leap year.
@@ -266,4 +266,27 @@ export function parseDateInput(input: unknown): CalendarDate {
   throw new TypeError(
     `Unsupported date input: expected ISO string ("YYYY-MM-DD"), date object ({ year, month, day }), or tuple ([year, month, day]).`
   );
+}
+
+/**
+ * Resolves either a {@link DateInput} or positional `(year, month, day)` arguments
+ * into a {@link CalendarDate}.
+ *
+ * @internal
+ */
+export function resolveDateCoords(
+  arg1: DateInput | number,
+  arg2?: unknown,
+  arg3?: unknown,
+  fnName = 'ethio-date'
+): CalendarDate {
+  if (typeof arg1 === 'number') {
+    if (typeof arg2 !== 'number' || typeof arg3 !== 'number') {
+      throw new TypeError(
+        `Positional arguments require 3 numbers: ${fnName}(year, month, day).`
+      );
+    }
+    return { year: arg1, month: arg2, day: arg3 };
+  }
+  return parseDateInput(arg1);
 }

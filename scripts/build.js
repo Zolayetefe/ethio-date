@@ -53,8 +53,10 @@ try {
     }
   }
 
-  // Create dist/index.d.cts pointing to or re-exporting declarations
-  const dtsContent = fs.readFileSync(path.join(distDir, 'index.d.ts'), 'utf8');
+  // Create dist/index.d.cts for CommonJS TypeScript consumers
+  const dtsContent = fs
+    .readFileSync(path.join(distDir, 'index.d.ts'), 'utf8')
+    .replace(/\r?\n?\/\/# sourceMappingURL=.*$/m, '');
   fs.writeFileSync(path.join(distDir, 'index.d.cts'), dtsContent, 'utf8');
 
   // Remove temporary cjs directory

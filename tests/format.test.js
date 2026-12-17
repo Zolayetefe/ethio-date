@@ -96,6 +96,10 @@ test('formatEthiopian formats presets, components, and custom patterns without m
   assert.equal(formatEthiopian([2019, 4, 8], { pattern: 'MMMM', lang: 'am' }), 'ታኅሣሥ');
   assert.equal(formatEthiopian(date, 'YYYY'), '2019');
   assert.equal(formatEthiopian(date, 'YYYY-MM-DD'), '2019-04-08');
+  assert.equal(formatEthiopian(2019, 4, 8), '8 Tahsas 2019');
+  assert.equal(formatEthiopian(2019, 4, 8, { lang: 'am', style: 'full' }), 'ሐሙስ፣ 8 ታኅሣሥ 2019 ዓ.ም.');
+  assert.equal(formatEthiopian(2019, 4, 8, 'DD/MM/YYYY'), '08/04/2019');
+  assert.throws(() => formatEthiopian(2019, 4), (err) => err instanceof TypeError);
   assert.equal(formatEthiopian(date, { pattern: 'EEEE, D MMMM YYYY', lang: 'am' }), 'ሐሙስ, 8 ታኅሣሥ 2019');
   assert.equal(formatEthiopian(date, { pattern: 'EEEE፣ D MMMM YYYY', lang: 'am' }), 'ሐሙስ፣ 8 ታኅሣሥ 2019');
 

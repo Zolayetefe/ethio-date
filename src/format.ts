@@ -3,6 +3,7 @@ import {
   ETHIOPIAN_MONTH_NAMES_EN,
   GREGORIAN_MONTH_NAMES_EN,
 } from './constants.js';
+import { toGeezNumerals } from './geez.js';
 import type {
   CalendarDate,
   DateFormatPattern,
@@ -35,6 +36,8 @@ export interface FormatEthiopianOptions {
   readonly style?: EthiopianDateStyle;
   /** Custom token pattern (e.g. `'D MMMM YYYY'`, `'EEEE, DD/MM/YYYY'`). Overrides `style` when set. */
   readonly pattern?: DateFormatPattern;
+  /** Render year, month, and day numbers using traditional Ge'ez numerals. Defaults to `false`. */
+  readonly geez?: boolean;
 }
 
 /**
@@ -195,6 +198,11 @@ export function formatEthiopian(
     );
   }
 
+  if (options.geez !== undefined && typeof options.geez !== 'boolean') {
+    throw new TypeError('Expected options.geez to be a boolean.');
+  }
+  const useGeez = options.geez ?? false;
+
   let pattern: string;
   if (options.pattern !== undefined) {
     if (typeof options.pattern !== 'string') {
@@ -205,11 +213,11 @@ export function formatEthiopian(
     pattern = ETHIOPIAN_STYLE_PATTERNS[locale][style];
   }
 
-  const yyyy = String(year).padStart(4, '0');
-  const mm = String(month).padStart(2, '0');
-  const m = String(month);
-  const dd = String(day).padStart(2, '0');
-  const d = String(day);
+  const yyyy = useGeez ? toGeezNumerals(year) : String(year).padStart(4, '0');
+  const mm = useGeez ? toGeezNumerals(month) : String(month).padStart(2, '0');
+  const m = useGeez ? toGeezNumerals(month) : String(month);
+  const dd = useGeez ? toGeezNumerals(day) : String(day).padStart(2, '0');
+  const d = useGeez ? toGeezNumerals(day) : String(day);
 
   // Lazy-resolve localized names only when the pattern requests them
   let monthName: string | undefined;

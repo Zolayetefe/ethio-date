@@ -35,6 +35,12 @@ export {
   type MonthNameOptions,
 } from './format.js';
 
+// Ge'ez numeral conversion
+export {
+  fromGeezNumerals,
+  toGeezNumerals,
+} from './geez.js';
+
 // Low-level JDN calendar arithmetic
 export {
   ethiopianToJDN,

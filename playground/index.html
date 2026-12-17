@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ethio-date v1.1 — Interactive Ethiopian Calendar Playground</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <span class="badge">ethio-date v1.1.0</span>
+          <span class="badge badge-muted">Zero Dependencies &middot; O(1) JDN</span>
+        </div>
+        <h1>Ethiopian ↔ Gregorian Calendar Playground</h1>
+        <p class="subtitle">
+          Interactive converter, formatter, multi-locale explorer (<code>en</code>, <code>am</code>,
+          <code>ti</code>, <code>om</code>), and Ge'ez numeral preview powered by
+          <code>ethio-date</code>.
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="load-error" class="alert alert-error hidden" role="alert"></div>
+
+      <!-- Global Controls + Today Card -->
+      <section class="grid grid-top">
+        <article class="card today-card">
+          <div class="card-header">
+            <h2>Today's Ethiopian Date</h2>
+            <label class="inline-field">
+              <span>Time Zone</span>
+              <select id="timezone-select">
+                <option value="Africa/Addis_Ababa" selected>Africa/Addis_Ababa (EAT)</option>
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="local">Browser Local</option>
+              </select>
+            </label>
+          </div>
+          <p id="today-primary" class="big-date">—</p>
+          <p id="today-secondary" class="muted-line">—</p>
+          <p id="today-gregorian" class="muted-line">—</p>
+        </article>
+
+        <article class="card controls-card">
+          <h2>Localization &amp; Numerals</h2>
+          <div class="controls-stack">
+            <label class="field">
+              <span>Language (<code>lang</code>)</span>
+              <select id="locale-select">
+                <option value="en" selected>English (en)</option>
+                <option value="am">Amharic — አማርኛ (am)</option>
+                <option value="ti">Tigrinya — ትግርኛ (ti)</option>
+                <option value="om">Afan Oromo (om)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Format Style (<code>style</code>)</span>
+              <select id="style-select">
+                <option value="full" selected>Full (weekday + date)</option>
+                <option value="long">Long</option>
+                <option value="medium">Medium</option>
+                <option value="short">Short (DD/MM/YYYY)</option>
+              </select>
+            </label>
+
+            <label class="toggle-field">
+              <input type="checkbox" id="geez-toggle" />
+              <span>Use Ge'ez numerals (<code>geez: true</code>)</span>
+            </label>
+
+            <p id="locale-note" class="locale-note hidden"></p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Converters -->
+      <section class="grid grid-converters">
+        <!-- Gregorian -> Ethiopian -->
+        <article class="card">
+          <h2>Gregorian → Ethiopian</h2>
+          <div class="field-row">
+            <label class="field">
+              <span>Quick Date Picker</span>
+              <input type="date" id="greg-picker" value="2026-10-16" />
+            </label>
+          </div>
+          <div class="triple-inputs">
+            <label class="field">
+              <span>Year</span>
+              <input type="number" id="greg-year" min="8" max="9999" value="2026" />
+            </label>
+            <label class="field">
+              <span>Month (1–12)</span>
+              <input type="number" id="greg-month" min="1" max="12" value="10" />
+            </label>
+            <label class="field">
+              <span>Day</span>
+              <input type="number" id="greg-day" min="1" max="31" value="16" />
+            </label>
+          </div>
+          <div id="g2e-error" class="alert alert-error hidden" role="alert"></div>
+          <div id="g2e-output" class="result-box">
+            <div class="result-main" id="g2e-formatted">—</div>
+            <dl class="meta-list">
+              <div><dt>Object</dt><dd id="g2e-object">—</dd></div>
+              <div><dt>Ge'ez Year / Day</dt><dd id="g2e-geez">—</dd></div>
+              <div><dt>Weekday</dt><dd id="g2e-weekday">—</dd></div>
+              <div><dt>Ethiopian Leap Year</dt><dd id="g2e-leap">—</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <!-- Ethiopian -> Gregorian -->
+        <article class="card">
+          <h2>Ethiopian → Gregorian</h2>
+          <div class="triple-inputs">
+            <label class="field">
+              <span>Year</span>
+              <input type="number" id="eth-year" min="1" max="9999" value="2019" />
+            </label>
+            <label class="field">
+              <span>Month (1–13)</span>
+              <select id="eth-month"></select>
+            </label>
+            <label class="field">
+              <span>Day</span>
+              <input type="number" id="eth-day" min="1" max="30" value="6" />
+            </label>
+          </div>
+          <div class="quick-actions">
+            <button type="button" id="btn-sync-today" class="btn-secondary">
+              Load Today
+            </button>
+            <button type="button" id="btn-pagume-leap" class="btn-secondary">
+              Try Leap Pagume 6 (2015)
+            </button>
+            <button type="button" id="btn-pagume-invalid" class="btn-secondary">
+              Test Invalid Pagume 6 (2016)
+            </button>
+          </div>
+          <div id="e2g-error" class="alert alert-error hidden" role="alert"></div>
+          <div id="e2g-output" class="result-box">
+            <div class="result-main" id="e2g-formatted">—</div>
+            <dl class="meta-list">
+              <div><dt>Gregorian Object</dt><dd id="e2g-object">—</dd></div>
+              <div><dt>ISO Date</dt><dd id="e2g-iso">—</dd></div>
+              <div><dt>Weekday</dt><dd id="e2g-weekday">—</dd></div>
+              <div><dt>Pagume Days in Year</dt><dd id="e2g-pagume">—</dd></div>
+            </dl>
+          </div>
+        </article>
+      </section>
+
+      <!-- Live Code Snippet -->
+      <section class="card code-card">
+        <h2>Generated Code</h2>
+        <pre><code id="code-preview"></code></pre>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <p>
+        Built with <strong>ethio-date</strong> &middot; MIT License &middot;
+        <a href="https://github.com/Zolayetefe/ethio-date" target="_blank" rel="noreferrer">GitHub</a>
+      </p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

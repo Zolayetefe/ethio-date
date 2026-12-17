@@ -81,3 +81,55 @@ export const GREGORIAN_MONTH_NAMES_EN: readonly string[] = [
   'November',
   'December',
 ];
+
+/**
+ * English day-of-week names (0 = Sunday through 6 = Saturday).
+ */
+export const ETHIOPIAN_WEEKDAY_NAMES_EN: readonly string[] = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+/**
+ * Amharic day-of-week names (0 = እሑድ/Sunday through 6 = ቅዳሜ/Saturday).
+ */
+export const ETHIOPIAN_WEEKDAY_NAMES_AM: readonly string[] = [
+  'እሑድ',
+  'ሰኞ',
+  'ማክሰኞ',
+  'ረቡዕ',
+  'ሐሙስ',
+  'ዓርብ',
+  'ቅዳሜ',
+];
+
+/**
+ * Tigrinya day-of-week names (0 = ሰንበት/Sunday through 6 = ቀዳም/Saturday).
+ */
+export const ETHIOPIAN_WEEKDAY_NAMES_TI: readonly string[] = [
+  'ሰንበት',
+  'ሰኑይ',
+  'ሰሉስ',
+  'ረቡዕ',
+  'ሓሙስ',
+  'ዓርቢ',
+  'ቀዳም',
+];
+
+/**
+ * Afan Oromo day-of-week names (0 = Dilbata/Sunday through 6 = Sanbata/Saturday).
+ */
+export const ETHIOPIAN_WEEKDAY_NAMES_OM: readonly string[] = [
+  'Dilbata',
+  'Wiixata',
+  'Kibxata',
+  'Roobii',
+  'Kamisa',
+  'Jimaata',
+  'Sanbata',
+];

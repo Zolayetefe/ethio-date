@@ -71,3 +71,27 @@ export type DateFormatPattern =
   | 'MM/DD/YYYY'
   | 'YYYY/MM/DD'
   | string;
+
+/**
+ * Supported localization codes:
+ * - `'en'`: English (transliterated Ethiopian names)
+ * - `'am'`: Amharic
+ * - `'ti'`: Tigrinya
+ * - `'om'`: Afan Oromo
+ */
+export type SupportedLocale = 'en' | 'am' | 'ti' | 'om';
+
+/**
+ * Zero-based day of the week index matching JavaScript `Date.prototype.getDay()`:
+ * `0` = Sunday, `1` = Monday, `2` = Tuesday, `3` = Wednesday,
+ * `4` = Thursday, `5` = Friday, `6` = Saturday.
+ */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/**
+ * Options for retrieving localized weekday names.
+ */
+export interface WeekdayNameOptions {
+  /** Target locale (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
+  readonly lang?: SupportedLocale;
+}

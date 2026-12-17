@@ -38,11 +38,21 @@ export {
   jdnToGregorian,
 } from './jdn.js';
 
+// Weekday calculation and localization
+export {
+  getEthiopianWeekday,
+  getEthiopianWeekdayName,
+} from './weekday.js';
+
 // Constants and metadata
 export {
   ETHIOPIAN_EPOCH_JDN,
   ETHIOPIAN_MONTH_NAMES_AM,
   ETHIOPIAN_MONTH_NAMES_EN,
+  ETHIOPIAN_WEEKDAY_NAMES_AM,
+  ETHIOPIAN_WEEKDAY_NAMES_EN,
+  ETHIOPIAN_WEEKDAY_NAMES_OM,
+  ETHIOPIAN_WEEKDAY_NAMES_TI,
   GREGORIAN_MONTH_DAYS,
   GREGORIAN_MONTH_NAMES_EN,
   MAX_SUPPORTED_YEAR,
@@ -60,4 +70,7 @@ export type {
   GregorianDate,
   GregorianMonth,
   JSDateOptions,
+  SupportedLocale,
+  Weekday,
+  WeekdayNameOptions,
 } from './types.js';

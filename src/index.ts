@@ -25,9 +25,14 @@ export {
 // Formatting helpers
 export {
   formatDate,
+  formatEthiopian,
   formatEthiopianText,
   formatGregorianText,
+  getEthiopianMonthName,
   type EthiopianFormatOptions,
+  type FormatEthiopianOptions,
+  type FormatLocale,
+  type MonthNameOptions,
 } from './format.js';
 
 // Low-level JDN calendar arithmetic
@@ -66,6 +71,7 @@ export type {
   DateInput,
   DateTuple,
   EthiopianDate,
+  EthiopianDateStyle,
   EthiopianMonth,
   GregorianDate,
   GregorianMonth,

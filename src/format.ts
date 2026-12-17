@@ -3,7 +3,93 @@ import {
   ETHIOPIAN_MONTH_NAMES_EN,
   GREGORIAN_MONTH_NAMES_EN,
 } from './constants.js';
-import type { CalendarDate, DateFormatPattern } from './types.js';
+import type {
+  CalendarDate,
+  DateFormatPattern,
+  DateInput,
+  EthiopianDateStyle,
+} from './types.js';
+import { assertValidEthiopianDate, parseDateInput } from './validation.js';
+import { getEthiopianWeekdayName } from './weekday.js';
+
+/**
+ * Supported language codes for Ethiopian month and date formatting in this release.
+ */
+export type FormatLocale = 'en' | 'am';
+
+/**
+ * Options for retrieving a localized Ethiopian month name.
+ */
+export interface MonthNameOptions {
+  /** Target language (`'en'` or `'am'`). Defaults to `'en'`. */
+  readonly lang?: FormatLocale;
+}
+
+/**
+ * Options for {@link formatEthiopian}.
+ */
+export interface FormatEthiopianOptions {
+  /** Language for month and weekday names (`'en'` or `'am'`). Defaults to `'en'`. */
+  readonly lang?: FormatLocale;
+  /** Preset date format style (`'short'`, `'medium'`, `'long'`, or `'full'`). Defaults to `'medium'`. */
+  readonly style?: EthiopianDateStyle;
+  /** Custom token pattern (e.g. `'D MMMM YYYY'`, `'EEEE, DD/MM/YYYY'`). Overrides `style` when set. */
+  readonly pattern?: DateFormatPattern;
+}
+
+/**
+ * Options for localized Ethiopian date text formatting (v1.0 compatibility).
+ */
+export interface EthiopianFormatOptions {
+  /** Language for month names: 'en' for transliterated English, 'am' for Ge'ez/Amharic. */
+  readonly lang?: 'en' | 'am';
+}
+
+const MONTH_NAMES_BY_LOCALE: Record<FormatLocale, readonly string[]> = {
+  en: ETHIOPIAN_MONTH_NAMES_EN,
+  am: ETHIOPIAN_MONTH_NAMES_AM,
+};
+
+function resolveFormatLocale(options?: { readonly lang?: unknown }): FormatLocale {
+  if (
+    options !== undefined &&
+    (typeof options !== 'object' || options === null || Array.isArray(options))
+  ) {
+    throw new TypeError('Expected options to be an object.');
+  }
+  const lang = options?.lang ?? 'en';
+  if (typeof lang !== 'string') {
+    throw new TypeError('Expected options.lang to be a string.');
+  }
+  if (!(lang in MONTH_NAMES_BY_LOCALE)) {
+    throw new RangeError(
+      `Unsupported formatting locale: "${lang}". Supported locales are: en, am.`
+    );
+  }
+  return lang as FormatLocale;
+}
+
+/**
+ * Returns the localized name of an Ethiopian month (1 = Meskerem through 13 = Pagume).
+ *
+ * @param month 1-based Ethiopian month number (1–13)
+ * @param options Localization options (`{ lang: 'en' | 'am' }`)
+ * @returns Localized month name
+ * @throws TypeError or RangeError on invalid month or unsupported locale
+ */
+export function getEthiopianMonthName(
+  month: number,
+  options?: MonthNameOptions
+): string {
+  if (typeof month !== 'number' || Number.isNaN(month) || !Number.isInteger(month)) {
+    throw new TypeError(`Ethiopian month must be an integer, received: ${String(month)}`);
+  }
+  if (month < 1 || month > 13) {
+    throw new RangeError(`Invalid Ethiopian month: ${month}. Must be between 1 and 13.`);
+  }
+  const locale = resolveFormatLocale(options);
+  return MONTH_NAMES_BY_LOCALE[locale][month] ?? '';
+}
 
 /**
  * Formats a CalendarDate into a string according to a pattern.
@@ -47,12 +133,114 @@ export function formatDate(
     .replace(/\bD\b/g, d);
 }
 
+const ETHIOPIAN_STYLE_PATTERNS: Record<FormatLocale, Record<EthiopianDateStyle, string>> = {
+  en: {
+    short: 'DD/MM/YYYY',
+    medium: 'D MMMM YYYY',
+    long: 'MMMM D, YYYY',
+    full: 'EEEE, D MMMM YYYY',
+  },
+  am: {
+    short: 'DD/MM/YYYY',
+    medium: 'D MMMM YYYY',
+    long: 'MMMM D ቀን YYYY ዓ.ም.',
+    full: 'EEEE፣ D MMMM YYYY ዓ.ም.',
+  },
+};
+
+const ETHIOPIAN_TOKEN_REGEX = /\b(YYYY|MMMM|MM|M|DD|D|EEEE)\b/g;
+
 /**
- * Options for localized Ethiopian date text formatting.
+ * Formats a valid Ethiopian date using presets (`short`, `medium`, `long`, `full`)
+ * or custom pattern tokens (`YYYY`, `MMMM`, `MM`, `M`, `DD`, `D`, `EEEE`).
+ *
+ * Examples:
+ * - `formatEthiopian({ year: 2019, month: 4, day: 17 })` -> `"17 Tahsas 2019"`
+ * - `formatEthiopian({ year: 2019, month: 4, day: 17 }, { lang: 'am' })` -> `"17 ታኅሣሥ 2019"`
+ * - `formatEthiopian('2019-04-17', { style: 'short' })` -> `"17/04/2019"`
+ * - `formatEthiopian('2019-04-17', { style: 'full', lang: 'am' })` -> `"ቅዳሜ፣ 17 ታኅሣሥ 2019 ዓ.ም."`
+ *
+ * @param input Ethiopian date (`string | CalendarDate | DateTuple`)
+ * @param optionsOrPattern Formatting options or custom token pattern string
+ * @returns Formatted Ethiopian date string
+ * @throws TypeError or RangeError on invalid date, unsupported locale, or invalid style/pattern
  */
-export interface EthiopianFormatOptions {
-  /** Language for month names: 'en' for transliterated English, 'am' for Ge'ez/Amharic. */
-  readonly lang?: 'en' | 'am';
+export function formatEthiopian(
+  input: DateInput,
+  optionsOrPattern?: FormatEthiopianOptions | DateFormatPattern
+): string {
+  const { year, month, day } = parseDateInput(input);
+  assertValidEthiopianDate(year, month, day);
+
+  let options: FormatEthiopianOptions;
+  if (typeof optionsOrPattern === 'string') {
+    options = { pattern: optionsOrPattern };
+  } else if (optionsOrPattern === undefined) {
+    options = {};
+  } else if (
+    typeof optionsOrPattern === 'object' &&
+    optionsOrPattern !== null &&
+    !Array.isArray(optionsOrPattern)
+  ) {
+    options = optionsOrPattern;
+  } else {
+    throw new TypeError('Expected formatting options object or pattern string.');
+  }
+
+  const locale = resolveFormatLocale(options);
+  const style = options.style ?? 'medium';
+  if (typeof style !== 'string' || !(style in ETHIOPIAN_STYLE_PATTERNS[locale])) {
+    throw new RangeError(
+      `Unsupported date style: "${String(style)}". Supported styles are: short, medium, long, full.`
+    );
+  }
+
+  let pattern: string;
+  if (options.pattern !== undefined) {
+    if (typeof options.pattern !== 'string') {
+      throw new TypeError('Expected options.pattern to be a string.');
+    }
+    pattern = options.pattern;
+  } else {
+    pattern = ETHIOPIAN_STYLE_PATTERNS[locale][style];
+  }
+
+  const yyyy = String(year).padStart(4, '0');
+  const mm = String(month).padStart(2, '0');
+  const m = String(month);
+  const dd = String(day).padStart(2, '0');
+  const d = String(day);
+
+  // Lazy-resolve localized names only when the pattern requests them
+  let monthName: string | undefined;
+  let weekdayName: string | undefined;
+
+  return pattern.replace(ETHIOPIAN_TOKEN_REGEX, (token) => {
+    switch (token) {
+      case 'YYYY':
+        return yyyy;
+      case 'MMMM':
+        if (monthName === undefined) {
+          monthName = MONTH_NAMES_BY_LOCALE[locale][month] ?? '';
+        }
+        return monthName;
+      case 'MM':
+        return mm;
+      case 'M':
+        return m;
+      case 'DD':
+        return dd;
+      case 'D':
+        return d;
+      case 'EEEE':
+        if (weekdayName === undefined) {
+          weekdayName = getEthiopianWeekdayName(year, month, day, { lang: locale });
+        }
+        return weekdayName;
+      default:
+        return token;
+    }
+  });
 }
 
 /**
@@ -69,6 +257,10 @@ export function formatEthiopianText(
   date: CalendarDate,
   options: EthiopianFormatOptions = { lang: 'en' }
 ): string {
+  if (!date || typeof date !== 'object') {
+    throw new TypeError('Expected a CalendarDate object { year, month, day }.');
+  }
+
   const { year, month, day } = date;
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
     throw new TypeError('Date components { year, month, day } must be integers.');
@@ -77,7 +269,7 @@ export function formatEthiopianText(
     throw new RangeError(`Invalid Ethiopian month: ${month}. Must be between 1 and 13.`);
   }
 
-  if (options.lang === 'am') {
+  if (options?.lang === 'am') {
     const monthName = ETHIOPIAN_MONTH_NAMES_AM[month] ?? '';
     return `${monthName} ${day} ቀን ${year} ዓ.ም.`;
   }
@@ -91,6 +283,10 @@ export function formatEthiopianText(
  * Example: "September 12, 2023"
  */
 export function formatGregorianText(date: CalendarDate): string {
+  if (!date || typeof date !== 'object') {
+    throw new TypeError('Expected a CalendarDate object { year, month, day }.');
+  }
+
   const { year, month, day } = date;
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
     throw new TypeError('Date components { year, month, day } must be integers.');

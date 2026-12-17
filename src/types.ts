@@ -70,7 +70,14 @@ export type DateFormatPattern =
   | 'DD/MM/YYYY'
   | 'MM/DD/YYYY'
   | 'YYYY/MM/DD'
+  | 'D MMMM YYYY'
+  | 'EEEE, D MMMM YYYY'
   | string;
+
+/**
+ * Named date formatting styles for Ethiopian dates.
+ */
+export type EthiopianDateStyle = 'full' | 'long' | 'medium' | 'short';
 
 /**
  * Supported localization codes:

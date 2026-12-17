@@ -64,6 +64,48 @@ export const ETHIOPIAN_MONTH_NAMES_AM: readonly string[] = [
 ];
 
 /**
+ * Tigrinya names of Ethiopian months (1-indexed), aligned with Unicode CLDR (`ti-u-ca-ethiopic`).
+ */
+export const ETHIOPIAN_MONTH_NAMES_TI: readonly string[] = [
+  '',
+  'መስከረም',
+  'ጥቅምቲ',
+  'ሕዳር',
+  'ታሕሳስ',
+  'ጥሪ',
+  'ለካቲት',
+  'መጋቢት',
+  'ሚያዚያ',
+  'ጉንበት',
+  'ሰነ',
+  'ሓምለ',
+  'ነሓሰ',
+  'ጷጉሜ',
+];
+
+/**
+ * Afan Oromo names of Ethiopian months (1-indexed).
+ * Note: Ordered by the standard Ethiopian calendar sequence (Meskerem -> Pagume);
+ * orthography variants exist across dialects.
+ */
+export const ETHIOPIAN_MONTH_NAMES_OM: readonly string[] = [
+  '',
+  'Fulbaana',
+  'Onkoloolessa',
+  'Sadaasa',
+  'Muddee',
+  'Amajjii',
+  'Guraandhala',
+  'Bitootessa',
+  'Eebila',
+  'Caamsaa',
+  'Waxabajjii',
+  'Adoolessa',
+  'Hagayya',
+  "Qaam’ee",
+];
+
+/**
  * Standard English names of Gregorian months (1-indexed).
  */
 export const GREGORIAN_MONTH_NAMES_EN: readonly string[] = [

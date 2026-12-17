@@ -1,28 +1,26 @@
-import {
-  ETHIOPIAN_MONTH_NAMES_AM,
-  ETHIOPIAN_MONTH_NAMES_EN,
-  GREGORIAN_MONTH_NAMES_EN,
-} from './constants.js';
+import { GREGORIAN_MONTH_NAMES_EN } from './constants.js';
 import { toGeezNumerals } from './geez.js';
+import { resolveEthiopianLocale } from './locales.js';
 import type {
   CalendarDate,
   DateFormatPattern,
   DateInput,
   EthiopianDateStyle,
+  SupportedLocale,
 } from './types.js';
 import { assertValidEthiopianDate, parseDateInput } from './validation.js';
 import { getEthiopianWeekdayName } from './weekday.js';
 
 /**
- * Supported language codes for Ethiopian month and date formatting in this release.
+ * Supported language codes for Ethiopian month, weekday, and date formatting.
  */
-export type FormatLocale = 'en' | 'am';
+export type FormatLocale = SupportedLocale;
 
 /**
  * Options for retrieving a localized Ethiopian month name.
  */
 export interface MonthNameOptions {
-  /** Target language (`'en'` or `'am'`). Defaults to `'en'`. */
+  /** Target language (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
   readonly lang?: FormatLocale;
 }
 
@@ -30,7 +28,7 @@ export interface MonthNameOptions {
  * Options for {@link formatEthiopian}.
  */
 export interface FormatEthiopianOptions {
-  /** Language for month and weekday names (`'en'` or `'am'`). Defaults to `'en'`. */
+  /** Language for month and weekday names (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
   readonly lang?: FormatLocale;
   /** Preset date format style (`'short'`, `'medium'`, `'long'`, or `'full'`). Defaults to `'medium'`. */
   readonly style?: EthiopianDateStyle;
@@ -44,39 +42,15 @@ export interface FormatEthiopianOptions {
  * Options for localized Ethiopian date text formatting (v1.0 compatibility).
  */
 export interface EthiopianFormatOptions {
-  /** Language for month names: 'en' for transliterated English, 'am' for Ge'ez/Amharic. */
-  readonly lang?: 'en' | 'am';
-}
-
-const MONTH_NAMES_BY_LOCALE: Record<FormatLocale, readonly string[]> = {
-  en: ETHIOPIAN_MONTH_NAMES_EN,
-  am: ETHIOPIAN_MONTH_NAMES_AM,
-};
-
-function resolveFormatLocale(options?: { readonly lang?: unknown }): FormatLocale {
-  if (
-    options !== undefined &&
-    (typeof options !== 'object' || options === null || Array.isArray(options))
-  ) {
-    throw new TypeError('Expected options to be an object.');
-  }
-  const lang = options?.lang ?? 'en';
-  if (typeof lang !== 'string') {
-    throw new TypeError('Expected options.lang to be a string.');
-  }
-  if (!(lang in MONTH_NAMES_BY_LOCALE)) {
-    throw new RangeError(
-      `Unsupported formatting locale: "${lang}". Supported locales are: en, am.`
-    );
-  }
-  return lang as FormatLocale;
+  /** Language for month names (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
+  readonly lang?: FormatLocale;
 }
 
 /**
  * Returns the localized name of an Ethiopian month (1 = Meskerem through 13 = Pagume).
  *
  * @param month 1-based Ethiopian month number (1–13)
- * @param options Localization options (`{ lang: 'en' | 'am' }`)
+ * @param options Localization options (`{ lang: 'en' | 'am' | 'ti' | 'om' }`)
  * @returns Localized month name
  * @throws TypeError or RangeError on invalid month or unsupported locale
  */
@@ -90,8 +64,8 @@ export function getEthiopianMonthName(
   if (month < 1 || month > 13) {
     throw new RangeError(`Invalid Ethiopian month: ${month}. Must be between 1 and 13.`);
   }
-  const locale = resolveFormatLocale(options);
-  return MONTH_NAMES_BY_LOCALE[locale][month] ?? '';
+  const locale = resolveEthiopianLocale(options);
+  return locale.months[month] ?? '';
 }
 
 /**
@@ -136,21 +110,6 @@ export function formatDate(
     .replace(/\bD\b/g, d);
 }
 
-const ETHIOPIAN_STYLE_PATTERNS: Record<FormatLocale, Record<EthiopianDateStyle, string>> = {
-  en: {
-    short: 'DD/MM/YYYY',
-    medium: 'D MMMM YYYY',
-    long: 'MMMM D, YYYY',
-    full: 'EEEE, D MMMM YYYY',
-  },
-  am: {
-    short: 'DD/MM/YYYY',
-    medium: 'D MMMM YYYY',
-    long: 'MMMM D ቀን YYYY ዓ.ም.',
-    full: 'EEEE፣ D MMMM YYYY ዓ.ም.',
-  },
-};
-
 const ETHIOPIAN_TOKEN_REGEX = /\b(YYYY|MMMM|MM|M|DD|D|EEEE)\b/g;
 
 /**
@@ -190,9 +149,12 @@ export function formatEthiopian(
     throw new TypeError('Expected formatting options object or pattern string.');
   }
 
-  const locale = resolveFormatLocale(options);
+  const locale = resolveEthiopianLocale(options);
   const style = options.style ?? 'medium';
-  if (typeof style !== 'string' || !(style in ETHIOPIAN_STYLE_PATTERNS[locale])) {
+  if (
+    typeof style !== 'string' ||
+    !Object.prototype.hasOwnProperty.call(locale.patterns, style)
+  ) {
     throw new RangeError(
       `Unsupported date style: "${String(style)}". Supported styles are: short, medium, long, full.`
     );
@@ -210,7 +172,7 @@ export function formatEthiopian(
     }
     pattern = options.pattern;
   } else {
-    pattern = ETHIOPIAN_STYLE_PATTERNS[locale][style];
+    pattern = locale.patterns[style];
   }
 
   const yyyy = useGeez ? toGeezNumerals(year) : String(year).padStart(4, '0');
@@ -229,7 +191,7 @@ export function formatEthiopian(
         return yyyy;
       case 'MMMM':
         if (monthName === undefined) {
-          monthName = MONTH_NAMES_BY_LOCALE[locale][month] ?? '';
+          monthName = locale.months[month] ?? '';
         }
         return monthName;
       case 'MM':
@@ -242,7 +204,9 @@ export function formatEthiopian(
         return d;
       case 'EEEE':
         if (weekdayName === undefined) {
-          weekdayName = getEthiopianWeekdayName(year, month, day, { lang: locale });
+          weekdayName = getEthiopianWeekdayName(year, month, day, {
+            lang: locale.code as SupportedLocale,
+          });
         }
         return weekdayName;
       default:
@@ -277,12 +241,12 @@ export function formatEthiopianText(
     throw new RangeError(`Invalid Ethiopian month: ${month}. Must be between 1 and 13.`);
   }
 
-  if (options?.lang === 'am') {
-    const monthName = ETHIOPIAN_MONTH_NAMES_AM[month] ?? '';
-    return `${monthName} ${day} ቀን ${year} ዓ.ም.`;
+  const locale = resolveEthiopianLocale(options);
+  const monthName = locale.months[month] ?? '';
+  if (locale.labels.dayMarker && locale.labels.era) {
+    return `${monthName} ${day} ${locale.labels.dayMarker} ${year} ${locale.labels.era}`;
   }
 
-  const monthName = ETHIOPIAN_MONTH_NAMES_EN[month] ?? '';
   return `${monthName} ${day}, ${year}`;
 }
 

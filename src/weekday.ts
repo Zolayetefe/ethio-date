@@ -1,26 +1,13 @@
-import {
-  ETHIOPIAN_WEEKDAY_NAMES_AM,
-  ETHIOPIAN_WEEKDAY_NAMES_EN,
-  ETHIOPIAN_WEEKDAY_NAMES_OM,
-  ETHIOPIAN_WEEKDAY_NAMES_TI,
-} from './constants.js';
 import { ethiopianToJDN } from './jdn.js';
+import { resolveEthiopianLocale } from './locales.js';
 import type {
   CalendarDate,
   DateInput,
   DateTuple,
-  SupportedLocale,
   Weekday,
   WeekdayNameOptions,
 } from './types.js';
 import { assertValidEthiopianDate, parseDateInput } from './validation.js';
-
-const WEEKDAY_NAMES_BY_LOCALE: Record<SupportedLocale, readonly string[]> = {
-  en: ETHIOPIAN_WEEKDAY_NAMES_EN,
-  am: ETHIOPIAN_WEEKDAY_NAMES_AM,
-  ti: ETHIOPIAN_WEEKDAY_NAMES_TI,
-  om: ETHIOPIAN_WEEKDAY_NAMES_OM,
-};
 
 function resolveEthiopianCoords(
   arg1: DateInput | number,
@@ -37,25 +24,6 @@ function resolveEthiopianCoords(
     return { year: arg1, month: arg2, day: arg3 };
   }
   return parseDateInput(arg1);
-}
-
-function resolveLocale(options?: WeekdayNameOptions): SupportedLocale {
-  if (
-    options !== undefined &&
-    (typeof options !== 'object' || options === null || Array.isArray(options))
-  ) {
-    throw new TypeError('Expected options to be an object.');
-  }
-  const lang = options?.lang ?? 'en';
-  if (typeof lang !== 'string') {
-    throw new TypeError('Expected options.lang to be a string.');
-  }
-  if (!(lang in WEEKDAY_NAMES_BY_LOCALE)) {
-    throw new RangeError(
-      `Unsupported locale: "${lang}". Supported locales are: en, am, ti, om.`
-    );
-  }
-  return lang as SupportedLocale;
 }
 
 /**
@@ -146,7 +114,6 @@ export function getEthiopianWeekdayName(
     options = arg2 as WeekdayNameOptions | undefined;
   }
 
-  const locale = resolveLocale(options);
-  const names = WEEKDAY_NAMES_BY_LOCALE[locale];
-  return names[weekday] ?? '';
+  const locale = resolveEthiopianLocale(options);
+  return locale.weekdays[weekday] ?? '';
 }

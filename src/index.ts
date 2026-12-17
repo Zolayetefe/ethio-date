@@ -55,11 +55,23 @@ export {
   getEthiopianWeekdayName,
 } from './weekday.js';
 
+// Localization architecture
+export {
+  ETHIOPIAN_LOCALES,
+  getEthiopianLocale,
+  resolveEthiopianLocale,
+  SUPPORTED_LOCALES,
+  type EthiopianLocaleData,
+  type EthiopianLocaleLabels,
+} from './locales.js';
+
 // Constants and metadata
 export {
   ETHIOPIAN_EPOCH_JDN,
   ETHIOPIAN_MONTH_NAMES_AM,
   ETHIOPIAN_MONTH_NAMES_EN,
+  ETHIOPIAN_MONTH_NAMES_OM,
+  ETHIOPIAN_MONTH_NAMES_TI,
   ETHIOPIAN_WEEKDAY_NAMES_AM,
   ETHIOPIAN_WEEKDAY_NAMES_EN,
   ETHIOPIAN_WEEKDAY_NAMES_OM,

@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![TypeScript](https://img.shields.io/badge/types-TypeScript-blue.svg)](src/types.ts)
+[![Live Playground](https://img.shields.io/badge/playground-live_demo-0f6b47.svg)](https://zolayetefe.github.io/ethio-date/playground/)
 
 ---
 
@@ -16,6 +17,7 @@
 - [Key Features](#key-features)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [Interactive Playground](#interactive-playground)
 - [Gregorian to Ethiopian Conversion](#gregorian-to-ethiopian-conversion)
 - [Ethiopian to Gregorian Conversion](#ethiopian-to-gregorian-conversion)
 - [Getting Today's Ethiopian Date](#getting-todays-ethiopian-date)
@@ -99,6 +101,16 @@ console.log(formatEthiopian(today, { lang: 'am', style: 'full' }));
 console.log(toGeezNumerals(2019));
 // => "፳፻፲፱"
 ```
+
+---
+
+## Interactive Playground
+
+Try `ethio-date` directly in your browser (Gregorian ↔ Ethiopian conversion, live `nowEthiopian()` with timezone selection, `en`/`am`/`ti`/`om` locales, formatting presets, and Ge'ez numerals):
+
+👉 **[Open the Live Interactive Playground](https://zolayetefe.github.io/ethio-date/playground/)**
+
+See [playground/README.md](playground/README.md) to run it locally.
 
 ---
 

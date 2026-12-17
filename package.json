@@ -1,16 +1,21 @@
 {
   "name": "ethio-date",
-  "version": "1.0.0",
-  "description": "Ultra-fast, zero-dependency Ethiopian ↔ Gregorian calendar date converter with strict validation and full TypeScript support.",
+  "version": "1.1.0",
+  "description": "Ultra-fast, zero-dependency Ethiopian ↔ Gregorian calendar converter with localization (en, am, ti, om), Ge'ez numerals, formatting, timezone helpers, and TypeScript support.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -23,18 +28,26 @@
     "test": "node --test \"tests/*.test.js\"",
     "test:types": "tsc --noEmit",
     "benchmark": "node benchmarks/benchmark.js",
+    "verify:audit": "node scripts/independent-audit.js",
+    "verify:pack": "node scripts/verify-packed-consumer.js",
     "prepack": "npm run build && npm test"
   },
   "keywords": [
     "ethiopian-calendar",
-    "gregorian-calendar",
     "ethiopian-date",
-    "date-converter",
-    "ethiopia",
-    "pagume",
+    "ethiopian-calendar-converter",
+    "gregorian",
+    "gregorian-calendar",
     "amharic",
-    "calendar",
-    "converter",
+    "tigrinya",
+    "afan-oromo",
+    "calendar-conversion",
+    "date-conversion",
+    "geez",
+    "ethiopia",
+    "africa",
+    "pagume",
+    "date-converter",
     "zero-dependency",
     "typescript"
   ],

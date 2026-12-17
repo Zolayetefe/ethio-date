@@ -27,4 +27,20 @@ test('CommonJS bundle exports and functionality', () => {
 
   // CommonJS validation
   assert.throws(() => cjs.toGregorian(2016, 13, 6), (err) => err instanceof RangeError);
+
+  // CommonJS v1.1 API surface
+  assert.equal(typeof cjs.nowEthiopian, 'function');
+  assert.equal(typeof cjs.nowGregorian, 'function');
+  assert.equal(typeof cjs.getEthiopianWeekday, 'function');
+  assert.equal(typeof cjs.getEthiopianWeekdayName, 'function');
+  assert.equal(typeof cjs.getEthiopianMonthName, 'function');
+  assert.equal(typeof cjs.formatEthiopian, 'function');
+  assert.equal(typeof cjs.toGeezNumerals, 'function');
+  assert.equal(typeof cjs.fromGeezNumerals, 'function');
+  assert.equal(typeof cjs.getEthiopianLocale, 'function');
+  assert.deepEqual(cjs.SUPPORTED_LOCALES, ['en', 'am', 'ti', 'om']);
+
+  assert.equal(cjs.formatEthiopian(2019, 4, 17, { lang: 'am' }), '17 ታኅሣሥ 2019');
+  assert.equal(cjs.getEthiopianWeekdayName(2019, 4, 8, { lang: 'am' }), 'ሐሙስ');
+  assert.equal(cjs.fromGeezNumerals(cjs.toGeezNumerals(2019)), 2019);
 });

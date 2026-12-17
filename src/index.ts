@@ -1,5 +1,7 @@
 // Core conversion functions
 export {
+  nowEthiopian,
+  nowGregorian,
   toEthiopian,
   toEthiopianBatch,
   toEthiopianFromJSDate,

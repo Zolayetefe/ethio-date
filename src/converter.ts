@@ -143,18 +143,10 @@ function getDatePartsFormatter(timeZone: string): Intl.DateTimeFormat {
   return formatter;
 }
 
-/**
- * Converts a JavaScript `Date` instance to an Ethiopian calendar date with explicit
- * time zone resolution.
- *
- * @param date A JavaScript Date object
- * @param options Timezone configuration (defaults to 'UTC' for deterministic results)
- * @returns EthiopianDate object { year, month, day }
- */
-export function toEthiopianFromJSDate(
+function resolveGregorianFromJSDate(
   date: Date,
   options: JSDateOptions = { timeZone: 'UTC' }
-): EthiopianDate {
+): GregorianDate {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new TypeError('Expected a valid JavaScript Date instance.');
   }
@@ -173,12 +165,12 @@ export function toEthiopianFromJSDate(
     throw new RangeError('Invalid timeZone: time zone string must not be empty.');
   }
 
-  // Extract year, month, and day in the target time zone
   if (timeZone.toUpperCase() === 'UTC') {
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth() + 1;
     const day = date.getUTCDate();
-    return toEthiopian(year, month, day);
+    assertValidGregorianDate(year, month, day);
+    return { year, month, day };
   }
 
   // Use Intl.DateTimeFormat to reliably resolve target calendar parts without locale skew
@@ -201,7 +193,47 @@ export function toEthiopianFromJSDate(
     year = 1 - year;
   }
 
+  assertValidGregorianDate(year, month, day);
+  return { year, month, day };
+}
+
+/**
+ * Converts a JavaScript `Date` instance to an Ethiopian calendar date with explicit
+ * time zone resolution.
+ *
+ * @param date A JavaScript Date object
+ * @param options Timezone configuration (defaults to 'UTC' for deterministic results)
+ * @returns EthiopianDate object { year, month, day }
+ */
+export function toEthiopianFromJSDate(
+  date: Date,
+  options: JSDateOptions = { timeZone: 'UTC' }
+): EthiopianDate {
+  const { year, month, day } = resolveGregorianFromJSDate(date, options);
   return toEthiopian(year, month, day);
+}
+
+/**
+ * Returns the current date in the Ethiopian calendar.
+ *
+ * Delegates to {@link toEthiopianFromJSDate} with `new Date()` so timezone resolution
+ * and calendar conversion use the same engine without mutating global `Date`.
+ *
+ * @param options Timezone configuration (defaults to 'UTC'; e.g. `{ timeZone: 'Africa/Addis_Ababa' }`)
+ * @returns Current EthiopianDate object `{ year, month, day }`
+ */
+export function nowEthiopian(options?: JSDateOptions): EthiopianDate {
+  return toEthiopianFromJSDate(new Date(), options);
+}
+
+/**
+ * Returns the current date in the Gregorian calendar.
+ *
+ * @param options Timezone configuration (defaults to 'UTC'; e.g. `{ timeZone: 'Africa/Addis_Ababa' }`)
+ * @returns Current GregorianDate object `{ year, month, day }`
+ */
+export function nowGregorian(options?: JSDateOptions): GregorianDate {
+  return resolveGregorianFromJSDate(new Date(), options);
 }
 
 /**

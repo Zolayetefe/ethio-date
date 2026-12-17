@@ -1,3 +1,4 @@
+import { ETHIOPIAN_EPOCH_JDN } from './constants.js';
 import {
   ethiopianToJDN,
   gregorianToJDN,
@@ -61,6 +62,11 @@ export function toEthiopian(
 
   assertValidGregorianDate(y, m, d);
   const jdn = gregorianToJDN(y, m, d);
+  if (jdn < ETHIOPIAN_EPOCH_JDN) {
+    throw new RangeError(
+      `Gregorian date ${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')} precedes the Ethiopian calendar epoch (August 27, 8 CE).`
+    );
+  }
   return jdnToEthiopian(jdn);
 }
 
@@ -110,6 +116,33 @@ export function toGregorian(
   return jdnToGregorian(jdn);
 }
 
+const MAX_FORMATTER_CACHE = 64;
+const tzFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getDatePartsFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = tzFormatterCache.get(timeZone);
+  if (formatter) {
+    return formatter;
+  }
+
+  formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    era: 'short',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+
+  if (tzFormatterCache.size >= MAX_FORMATTER_CACHE) {
+    const oldestKey = tzFormatterCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      tzFormatterCache.delete(oldestKey);
+    }
+  }
+  tzFormatterCache.set(timeZone, formatter);
+  return formatter;
+}
+
 /**
  * Converts a JavaScript `Date` instance to an Ethiopian calendar date with explicit
  * time zone resolution.
@@ -125,8 +158,20 @@ export function toEthiopianFromJSDate(
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new TypeError('Expected a valid JavaScript Date instance.');
   }
+  if (
+    options !== undefined &&
+    (typeof options !== 'object' || options === null || Array.isArray(options))
+  ) {
+    throw new TypeError('Expected options to be an object.');
+  }
+  if (options?.timeZone !== undefined && typeof options.timeZone !== 'string') {
+    throw new TypeError('Expected options.timeZone to be a string.');
+  }
 
-  const timeZone = options.timeZone ?? 'UTC';
+  const timeZone = options?.timeZone ?? 'UTC';
+  if (timeZone.trim() === '') {
+    throw new RangeError('Invalid timeZone: time zone string must not be empty.');
+  }
 
   // Extract year, month, and day in the target time zone
   if (timeZone.toUpperCase() === 'UTC') {
@@ -137,22 +182,23 @@ export function toEthiopianFromJSDate(
   }
 
   // Use Intl.DateTimeFormat to reliably resolve target calendar parts without locale skew
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  });
+  const formatter = getDatePartsFormatter(timeZone);
 
   const parts = formatter.formatToParts(date);
   let year = 0;
   let month = 0;
   let day = 0;
+  let era = 'AD';
 
   for (const part of parts) {
     if (part.type === 'year') year = Number.parseInt(part.value, 10);
     else if (part.type === 'month') month = Number.parseInt(part.value, 10);
     else if (part.type === 'day') day = Number.parseInt(part.value, 10);
+    else if (part.type === 'era') era = part.value;
+  }
+
+  if (era === 'BC' || era === 'BCE') {
+    year = 1 - year;
   }
 
   return toEthiopian(year, month, day);

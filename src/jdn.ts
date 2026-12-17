@@ -36,6 +36,13 @@ export function gregorianToJDN(year: number, month: number, day: number): number
  * @returns GregorianDate object { year, month, day }
  */
 export function jdnToGregorian(jdn: number): GregorianDate {
+  if (!Number.isInteger(jdn)) {
+    throw new TypeError(`JDN must be an integer, received: ${String(jdn)}`);
+  }
+  if (jdn < 0) {
+    throw new RangeError(`JDN must be >= 0, received: ${jdn}`);
+  }
+
   const a = jdn + 32044;
   const b = Math.floor((4 * a + 3) / 146097);
   const c = a - Math.floor((146097 * b) / 4);
@@ -87,6 +94,15 @@ export function ethiopianToJDN(year: number, month: number, day: number): number
  * @returns EthiopianDate object { year, month, day }
  */
 export function jdnToEthiopian(jdn: number): EthiopianDate {
+  if (!Number.isInteger(jdn)) {
+    throw new TypeError(`JDN must be an integer, received: ${String(jdn)}`);
+  }
+  if (jdn < ETHIOPIAN_EPOCH_JDN) {
+    throw new RangeError(
+      `JDN ${jdn} precedes the Ethiopian calendar epoch (JDN ${ETHIOPIAN_EPOCH_JDN}, August 27, 8 CE).`
+    );
+  }
+
   const r = jdn - ETHIOPIAN_EPOCH_JDN;
   const cycle = Math.floor(r / 1461);
   const dayInCycle = r % 1461;

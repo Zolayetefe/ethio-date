@@ -37,6 +37,7 @@ export {
 // Calendar-aware date arithmetic
 export {
   addDays,
+  addMonths,
   diffDays,
 } from './arithmetic.js';
 

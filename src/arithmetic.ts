@@ -1,3 +1,4 @@
+import { MAX_SUPPORTED_YEAR, MIN_SUPPORTED_YEAR } from './constants.js';
 import {
   ethiopianToJDN,
   gregorianToJDN,
@@ -13,6 +14,8 @@ import type {
 import {
   assertValidEthiopianDate,
   assertValidGregorianDate,
+  getEthiopianDaysInMonth,
+  getGregorianDaysInMonth,
   parseDateInput,
 } from './validation.js';
 
@@ -110,6 +113,69 @@ export function addDays(
   }
 
   return result;
+}
+
+/**
+ * Adds a signed number of months to a calendar date with month-end clamping.
+ *
+ * Uses the full calendar month count:
+ * - **Ethiopian**: 13 months per year (Meskerem `1` through Pagume `13`).
+ * - **Gregorian**: 12 months per year (January `1` through December `12`).
+ *
+ * When the original day exceeds the length of the target month, it is clamped
+ * to the last valid day of that target month (e.g., Gregorian Jan 31 + 1 month → Feb 28/29,
+ * Ethiopian Nehase 30 + 1 month → Pagume 5/6, Ethiopian Pagume 5 + 1 month → Meskerem 5 of next year).
+ * Never mutates input objects.
+ *
+ * @param date Starting date in the specified calendar
+ * @param months Signed integer month offset (negative subtracts months)
+ * @param options Explicit calendar selection (`{ calendar: 'ethiopian' | 'gregorian' }`)
+ * @returns New {@link CalendarDate} in the same calendar system
+ * @throws TypeError on invalid argument types, malformed input, or non-integer offsets
+ * @throws RangeError on invalid dates, unsupported calendar, unsafe offsets, or out-of-range target years
+ */
+export function addMonths(
+  date: DateInput,
+  months: number,
+  options: CalendarOptions
+): CalendarDate {
+  const calendar = resolveCalendarSystem(options);
+  assertSafeIntegerOffset(months, 'Month offset');
+
+  const { year, month, day } = parseDateInput(date);
+  if (calendar === 'ethiopian') {
+    assertValidEthiopianDate(year, month, day);
+  } else {
+    assertValidGregorianDate(year, month, day);
+  }
+
+  const monthCount = calendar === 'ethiopian' ? 13 : 12;
+  const totalMonths = year * monthCount + (month - 1) + months;
+  if (!Number.isSafeInteger(totalMonths)) {
+    throw new RangeError(
+      `Resulting month index (${totalMonths}) exceeds JavaScript safe integer precision.`
+    );
+  }
+
+  // Euclidean floor division ensures negative offsets map cleanly into [1, monthCount].
+  const targetYear = Math.floor(totalMonths / monthCount);
+  const targetMonth = totalMonths - targetYear * monthCount + 1;
+
+  if (targetYear < MIN_SUPPORTED_YEAR || targetYear > MAX_SUPPORTED_YEAR) {
+    throw new RangeError(
+      `Resulting ${calendar} year ${targetYear} is outside supported range [${MIN_SUPPORTED_YEAR}, ${MAX_SUPPORTED_YEAR}].`
+    );
+  }
+
+  const maxDay = calendar === 'ethiopian'
+    ? getEthiopianDaysInMonth(targetYear, targetMonth)
+    : getGregorianDaysInMonth(targetYear, targetMonth);
+
+  return {
+    year: targetYear,
+    month: targetMonth,
+    day: Math.min(day, maxDay),
+  };
 }
 
 /**

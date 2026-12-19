@@ -118,8 +118,8 @@ function tokenizePattern(pattern: string): PatternPart[] {
 }
 
 function normalizeName(value: string): string {
-  // Normalize apostrophes (straight ' and curly ’) for Afan Oromo month names like "Qaam’ee"
-  return value.replace(/'/g, '’').toLowerCase();
+  // Normalize apostrophe/glottal variants (', ’, ʻ, ʿ) for Afan Oromo month names like "Qaam’ee"
+  return value.replace(/['\u02bb\u02bf]/g, '’').toLowerCase();
 }
 
 interface NameCandidate {

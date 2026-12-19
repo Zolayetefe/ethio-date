@@ -36,8 +36,10 @@ test('ETHIOPIAN_LOCALES defines complete structures for en, am, ti, and om', () 
 
   assert.equal(ETHIOPIAN_LOCALES.en.complete, true);
   assert.equal(ETHIOPIAN_LOCALES.am.complete, true);
-  assert.equal(ETHIOPIAN_LOCALES.ti.complete, false);
-  assert.equal(ETHIOPIAN_LOCALES.om.complete, false);
+  assert.equal(ETHIOPIAN_LOCALES.ti.complete, true);
+  assert.equal(ETHIOPIAN_LOCALES.om.complete, true);
+  assert.equal(ETHIOPIAN_LOCALES.ti.labels.era, 'ዓ/ም');
+  assert.equal(ETHIOPIAN_LOCALES.om.labels.era, 'A.L.I.');
 });
 
 test('getEthiopianMonthName, formatEthiopian, and formatEthiopianText support ti and om locales', () => {
@@ -45,25 +47,61 @@ test('getEthiopianMonthName, formatEthiopian, and formatEthiopianText support ti
   assert.equal(getEthiopianMonthName(3, { lang: 'ti' }), 'ሕዳር');
   assert.equal(getEthiopianMonthName(13, { lang: 'ti' }), 'ጷጉሜ');
   assert.equal(
+    formatEthiopian({ year: 2019, month: 4, day: 8 }, { lang: 'ti', style: 'long' }),
+    'ታሕሳስ 8, 2019 ዓ/ም'
+  );
+  assert.equal(
     formatEthiopian({ year: 2019, month: 4, day: 8 }, { lang: 'ti', style: 'full' }),
-    'ሓሙስ፣ 8 ታሕሳስ 2019'
+    'ሓሙስ፣ 8 ታሕሳስ 2019 ዓ/ም'
   );
   assert.equal(
     formatEthiopianText({ year: 2016, month: 1, day: 1 }, { lang: 'ti' }),
-    'መስከረም 1, 2016'
+    'መስከረም 1, 2016 ዓ/ም'
   );
 
   // Afan Oromo
   assert.equal(getEthiopianMonthName(1, { lang: 'om' }), 'Fulbaana');
   assert.equal(getEthiopianMonthName(13, { lang: 'om' }), 'Qaam’ee');
   assert.equal(
+    formatEthiopian({ year: 2019, month: 4, day: 8 }, { lang: 'om', style: 'long' }),
+    'Muddee 8, 2019 A.L.I.'
+  );
+  assert.equal(
     formatEthiopian({ year: 2019, month: 4, day: 8 }, { lang: 'om', style: 'full' }),
-    'Kamisa, 8 Muddee 2019'
+    'Kamisa, 8 Muddee 2019 A.L.I.'
   );
   assert.equal(
     formatEthiopianText({ year: 2016, month: 1, day: 1 }, { lang: 'om' }),
-    'Fulbaana 1, 2016'
+    'Fulbaana 1, 2016 A.L.I.'
   );
+
+  // Verify en and am remain unchanged
+  assert.equal(formatEthiopianText({ year: 2016, month: 1, day: 1 }, { lang: 'en' }), 'Meskerem 1, 2016');
+  assert.equal(formatEthiopianText({ year: 2016, month: 1, day: 1 }, { lang: 'am' }), 'መስከረም 1 ቀን 2016 ዓ.ም.');
+});
+
+test('All 13 months and all 7 weekdays format and parse consistently in ti and om', async () => {
+  const { parseEthiopian } = await import('../dist/index.js');
+  for (const lang of ['en', 'am', 'ti', 'om']) {
+    const loc = ETHIOPIAN_LOCALES[lang];
+    for (let m = 1; m <= 13; m++) {
+      const target = { year: 2015, month: m, day: m === 13 ? 6 : 1 };
+      for (const style of ['short', 'medium', 'long', 'full']) {
+        const formatted = formatEthiopian(target, { lang, style });
+        assert.deepEqual(
+          parseEthiopian(formatted, loc.patterns[style], { lang }),
+          target,
+          `Round-trip failed for lang=${lang} style=${style} month=${m}`
+        );
+      }
+    }
+    // Check all 7 weekdays in a single week
+    for (let d = 1; d <= 7; d++) {
+      const target = { year: 2019, month: 4, day: d };
+      const formatted = formatEthiopian(target, { lang, style: 'full' });
+      assert.deepEqual(parseEthiopian(formatted, loc.patterns.full, { lang }), target);
+    }
+  }
 });
 
 test('getEthiopianLocale and resolveEthiopianLocale handle defaults, prototypes, and errors', () => {

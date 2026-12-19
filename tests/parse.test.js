@@ -72,7 +72,7 @@ test('parseEthiopian supports localized month and weekday names across en, am, t
     { year: 2019, month: 4, day: 8 }
   );
 
-  // Afan Oromo Pagume supports both curly apostrophe (’) and straight ASCII apostrophe (')
+  // Afan Oromo Pagume supports curly (’), straight ('), and Unicode modifier apostrophes (ʻ, ʿ)
   const omCurly = ETHIOPIAN_MONTH_NAMES_OM[13];
   assert.deepEqual(
     parseEthiopian(`6 ${omCurly} 2015`, 'D MMMM YYYY', { lang: 'om' }),
@@ -80,6 +80,14 @@ test('parseEthiopian supports localized month and weekday names across en, am, t
   );
   assert.deepEqual(
     parseEthiopian("6 Qaam'ee 2015", 'D MMMM YYYY', { lang: 'om' }),
+    { year: 2015, month: 13, day: 6 }
+  );
+  assert.deepEqual(
+    parseEthiopian('6 Qaam\u02bbee 2015', 'D MMMM YYYY', { lang: 'om' }),
+    { year: 2015, month: 13, day: 6 }
+  );
+  assert.deepEqual(
+    parseEthiopian('6 Qaam\u02bfee 2015', 'D MMMM YYYY', { lang: 'om' }),
     { year: 2015, month: 13, day: 6 }
   );
   assert.deepEqual(

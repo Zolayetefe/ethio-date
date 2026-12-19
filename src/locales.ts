@@ -88,32 +88,36 @@ export const ETHIOPIAN_LOCALES: Readonly<Record<SupportedLocale, EthiopianLocale
     name: 'Tigrinya',
     months: ETHIOPIAN_MONTH_NAMES_TI,
     weekdays: ETHIOPIAN_WEEKDAY_NAMES_TI,
-    labels: {},
+    labels: {
+      era: 'ዓ/ም',
+    },
     patterns: {
       short: 'DD/MM/YYYY',
       medium: 'D MMMM YYYY',
-      long: 'MMMM D, YYYY',
-      full: 'EEEE፣ D MMMM YYYY',
+      long: 'MMMM D, YYYY ዓ/ም',
+      full: 'EEEE፣ D MMMM YYYY ዓ/ም',
     },
-    complete: false,
+    complete: true,
     notes:
-      'Month and weekday names are aligned with Unicode CLDR (ti-u-ca-ethiopic); localized day/era suffix labels are omitted.',
+      'Month names, weekday names, and the era abbreviation (ዓ/ም) align with Unicode CLDR / ICU (ti-ET-u-ca-ethiopic); traditional print style also uses ዓ.ም. and optional day markers (ቀን / መዓልቲ) are omitted to match ICU defaults.',
   },
   om: {
     code: 'om',
     name: 'Afan Oromo',
     months: ETHIOPIAN_MONTH_NAMES_OM,
     weekdays: ETHIOPIAN_WEEKDAY_NAMES_OM,
-    labels: {},
+    labels: {
+      era: 'A.L.I.',
+    },
     patterns: {
       short: 'DD/MM/YYYY',
       medium: 'D MMMM YYYY',
-      long: 'MMMM D, YYYY',
-      full: 'EEEE, D MMMM YYYY',
+      long: 'MMMM D, YYYY A.L.I.',
+      full: 'EEEE, D MMMM YYYY A.L.I.',
     },
-    complete: false,
+    complete: true,
     notes:
-      "Weekdays match Unicode CLDR (om) and months follow standard Ethiopian calendar order (Fulbaana–Qaam’ee); localized day/era suffix labels are omitted and dialectal orthography variants exist.",
+      "Weekdays match Unicode CLDR (om) and months follow standard Ethiopian calendar order (Fulbaana–Qaam’ee) with the standard A.L.I. (Akka Lakkoofsa Itoophiyaatti) era suffix; dialectal spelling variants exist (e.g. Mudde/Muddee, Amajji/Amajjii, Qaam'ee/Qaam’ee/Qaammee).",
   },
 };
 

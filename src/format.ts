@@ -274,6 +274,9 @@ export function formatEthiopianText(
   if (locale.labels.dayMarker && locale.labels.era) {
     return `${monthName} ${day} ${locale.labels.dayMarker} ${year} ${locale.labels.era}`;
   }
+  if (locale.labels.era) {
+    return `${monthName} ${day}, ${year} ${locale.labels.era}`;
+  }
 
   return `${monthName} ${day}, ${year}`;
 }

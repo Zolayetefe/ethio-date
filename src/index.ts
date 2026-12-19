@@ -28,6 +28,12 @@ export {
   parseGregorian,
 } from './parse.js';
 
+// JavaScript and ISO interoperability
+export {
+  toGregorianISO,
+  toJSDate,
+} from './interop.js';
+
 // Formatting helpers
 export {
   formatDate,

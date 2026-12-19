@@ -72,6 +72,8 @@ import {
   getGregorianDaysInMonth,
   parseEthiopian,
   parseGregorian,
+  toGregorianISO,
+  toJSDate,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
@@ -133,12 +135,14 @@ const parseEthOpts: ParseEthiopianOptions = { lang: 'am', geez: true };
 const parseGregOpts: ParseGregorianOptions = { lang: 'en' };
 const parsedEth: EthiopianDate = parseEthiopian('፲፯ ታኅሣሥ ፳፻፲፱', 'D MMMM YYYY', parseEthOpts);
 const parsedGreg: GregorianDate = parseGregorian('2026-10-16', 'YYYY-MM-DD', parseGregOpts);
+const gregIso: string = toGregorianISO(parsedEth);
+const jsDate: Date = toJSDate(parsedEth);
 const cal: CalendarDate = fromJs;
 
 void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
-  localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, cal,
+  localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate, cal,
 ];
 `;
 

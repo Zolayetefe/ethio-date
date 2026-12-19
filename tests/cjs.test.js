@@ -49,4 +49,10 @@ test('CommonJS bundle exports and functionality', () => {
   assert.equal(typeof cjs.parseGregorian, 'function');
   assert.deepEqual(cjs.parseEthiopian('08/04/2019', 'DD/MM/YYYY'), { year: 2019, month: 4, day: 8 });
   assert.deepEqual(cjs.parseGregorian('2026-10-16', 'YYYY-MM-DD'), { year: 2026, month: 10, day: 16 });
+
+  // CommonJS v1.2 date interoperability
+  assert.equal(typeof cjs.toGregorianISO, 'function');
+  assert.equal(typeof cjs.toJSDate, 'function');
+  assert.equal(cjs.toGregorianISO(2019, 2, 6), '2026-10-16');
+  assert.equal(cjs.toJSDate(1, 1, 1).toISOString(), '0008-08-27T00:00:00.000Z');
 });

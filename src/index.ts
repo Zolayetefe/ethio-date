@@ -50,6 +50,12 @@ export {
   isSameDay,
 } from './comparison.js';
 
+// Date range utilities
+export {
+  getDaysInRange,
+  isWithinRange,
+} from './range.js';
+
 // Formatting helpers
 export {
   formatDate,
@@ -127,6 +133,7 @@ export type {
   JSDateOptions,
   ParseEthiopianOptions,
   ParseGregorianOptions,
+  RangeOptions,
   SupportedLocale,
   Weekday,
   WeekdayNameOptions,

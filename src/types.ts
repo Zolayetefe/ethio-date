@@ -141,3 +141,13 @@ export interface CalendarOptions {
  * - `1`: first date is later than the second
  */
 export type ComparisonResult = -1 | 0 | 1;
+
+/**
+ * Options for range operations ({@link isWithinRange} and {@link getDaysInRange}).
+ */
+export interface RangeOptions extends CalendarOptions {
+  /** Include the start boundary date in the range. Defaults to `true`. */
+  readonly inclusiveStart?: boolean;
+  /** Include the end boundary date in the range. Defaults to `true`. */
+  readonly inclusiveEnd?: boolean;
+}

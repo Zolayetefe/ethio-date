@@ -82,6 +82,8 @@ import {
   isBefore,
   isAfter,
   isSameDay,
+  isWithinRange,
+  getDaysInRange,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
@@ -99,6 +101,7 @@ import {
   type JSDateOptions,
   type ParseEthiopianOptions,
   type ParseGregorianOptions,
+  type RangeOptions,
   type SupportedLocale,
   type Weekday,
 } from 'ethio-date';
@@ -158,13 +161,17 @@ const cmpRes: ComparisonResult = compareDates(parsedEth, nextDay, calOpts);
 const beforeFlag: boolean = isBefore(parsedEth, nextDay, calOpts);
 const afterFlag: boolean = isAfter(nextDay, parsedEth, calOpts);
 const sameFlag: boolean = isSameDay(parsedEth, parsedEth, calOpts);
+const rangeOpts: RangeOptions = { calendar: calSys, inclusiveStart: true, inclusiveEnd: false };
+const inRange: boolean = isWithinRange(parsedEth, parsedEth, nextDay, rangeOpts);
+const rangeCount: number = getDaysInRange(parsedEth, nextDay, rangeOpts);
 const cal: CalendarDate = fromJs;
 
 void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
   localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate,
-  nextMonth, nextYear, deltaDays, cmpRes, beforeFlag, afterFlag, sameFlag, cal,
+  nextMonth, nextYear, deltaDays, cmpRes, beforeFlag, afterFlag, sameFlag, inRange,
+  rangeCount, cal,
 ];
 `;
 

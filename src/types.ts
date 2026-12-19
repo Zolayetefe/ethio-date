@@ -120,3 +120,16 @@ export interface ParseGregorianOptions {
   /** Locale for Gregorian month and weekday names. Only `'en'` is currently supported. Defaults to `'en'`. */
   readonly lang?: 'en';
 }
+
+/**
+ * Explicit calendar system identifier for calendar-aware operations.
+ */
+export type CalendarSystem = 'ethiopian' | 'gregorian';
+
+/**
+ * Options specifying which calendar system date inputs and outputs represent.
+ */
+export interface CalendarOptions {
+  /** Target calendar system (`'ethiopian'` or `'gregorian'`). */
+  readonly calendar: CalendarSystem;
+}

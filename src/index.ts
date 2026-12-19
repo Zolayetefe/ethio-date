@@ -34,6 +34,12 @@ export {
   toJSDate,
 } from './interop.js';
 
+// Calendar-aware date arithmetic
+export {
+  addDays,
+  diffDays,
+} from './arithmetic.js';
+
 // Formatting helpers
 export {
   formatDate,
@@ -97,6 +103,8 @@ export {
 // Domain types
 export type {
   CalendarDate,
+  CalendarOptions,
+  CalendarSystem,
   DateFormatPattern,
   DateInput,
   DateTuple,

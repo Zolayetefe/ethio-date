@@ -55,4 +55,10 @@ test('CommonJS bundle exports and functionality', () => {
   assert.equal(typeof cjs.toJSDate, 'function');
   assert.equal(cjs.toGregorianISO(2019, 2, 6), '2026-10-16');
   assert.equal(cjs.toJSDate(1, 1, 1).toISOString(), '0008-08-27T00:00:00.000Z');
+
+  // CommonJS v1.2 day arithmetic
+  assert.equal(typeof cjs.addDays, 'function');
+  assert.equal(typeof cjs.diffDays, 'function');
+  assert.deepEqual(cjs.addDays({ year: 2015, month: 13, day: 6 }, 1, { calendar: 'ethiopian' }), { year: 2016, month: 1, day: 1 });
+  assert.equal(cjs.diffDays('2026-10-10', '2026-10-16', { calendar: 'gregorian' }), 6);
 });

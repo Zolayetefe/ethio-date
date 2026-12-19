@@ -74,10 +74,14 @@ import {
   parseGregorian,
   toGregorianISO,
   toJSDate,
+  addDays,
+  diffDays,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
   type CalendarDate,
+  type CalendarOptions,
+  type CalendarSystem,
   type DateInput,
   type EthiopianDate,
   type EthiopianDateStyle,
@@ -137,12 +141,17 @@ const parsedEth: EthiopianDate = parseEthiopian('፲፯ ታኅሣሥ ፳፻፲�
 const parsedGreg: GregorianDate = parseGregorian('2026-10-16', 'YYYY-MM-DD', parseGregOpts);
 const gregIso: string = toGregorianISO(parsedEth);
 const jsDate: Date = toJSDate(parsedEth);
+const calSys: CalendarSystem = 'ethiopian';
+const calOpts: CalendarOptions = { calendar: calSys };
+const nextDay: CalendarDate = addDays(parsedEth, 10, calOpts);
+const deltaDays: number = diffDays(parsedEth, nextDay, calOpts);
 const cal: CalendarDate = fromJs;
 
 void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
-  localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate, cal,
+  localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate,
+  deltaDays, cal,
 ];
 `;
 

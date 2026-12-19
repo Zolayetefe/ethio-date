@@ -43,4 +43,10 @@ test('CommonJS bundle exports and functionality', () => {
   assert.equal(cjs.formatEthiopian(2019, 4, 17, { lang: 'am' }), '17 ታኅሣሥ 2019');
   assert.equal(cjs.getEthiopianWeekdayName(2019, 4, 8, { lang: 'am' }), 'ሐሙስ');
   assert.equal(cjs.fromGeezNumerals(cjs.toGeezNumerals(2019)), 2019);
+
+  // CommonJS v1.2 strict parsing
+  assert.equal(typeof cjs.parseEthiopian, 'function');
+  assert.equal(typeof cjs.parseGregorian, 'function');
+  assert.deepEqual(cjs.parseEthiopian('08/04/2019', 'DD/MM/YYYY'), { year: 2019, month: 4, day: 8 });
+  assert.deepEqual(cjs.parseGregorian('2026-10-16', 'YYYY-MM-DD'), { year: 2026, month: 10, day: 16 });
 });

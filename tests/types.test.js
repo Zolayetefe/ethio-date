@@ -70,6 +70,8 @@ import {
   isGregorianLeapYear,
   getEthiopianDaysInMonth,
   getGregorianDaysInMonth,
+  parseEthiopian,
+  parseGregorian,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
@@ -82,6 +84,8 @@ import {
   type FormatEthiopianOptions,
   type GregorianDate,
   type JSDateOptions,
+  type ParseEthiopianOptions,
+  type ParseGregorianOptions,
   type SupportedLocale,
   type Weekday,
 } from 'ethio-date';
@@ -125,12 +129,16 @@ const localesCount: number = SUPPORTED_LOCALES.length;
 const amEra: string | undefined = ETHIOPIAN_LOCALES.am.labels.era;
 
 const jsOpts: JSDateOptions = { timeZone: 'UTC' };
+const parseEthOpts: ParseEthiopianOptions = { lang: 'am', geez: true };
+const parseGregOpts: ParseGregorianOptions = { lang: 'en' };
+const parsedEth: EthiopianDate = parseEthiopian('፲፯ ታኅሣሥ ፳፻፲፱', 'D MMMM YYYY', parseEthOpts);
+const parsedGreg: GregorianDate = parseGregorian('2026-10-16', 'YYYY-MM-DD', parseGregOpts);
 const cal: CalendarDate = fromJs;
 
 void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
-  localeData, localesCount, amEra, jsOpts, cal,
+  localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, cal,
 ];
 `;
 

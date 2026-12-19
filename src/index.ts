@@ -22,6 +22,12 @@ export {
   parseDateInput,
 } from './validation.js';
 
+// Strict pattern-based parsing
+export {
+  parseEthiopian,
+  parseGregorian,
+} from './parse.js';
+
 // Formatting helpers
 export {
   formatDate,
@@ -94,6 +100,8 @@ export type {
   GregorianDate,
   GregorianMonth,
   JSDateOptions,
+  ParseEthiopianOptions,
+  ParseGregorianOptions,
   SupportedLocale,
   Weekday,
   WeekdayNameOptions,

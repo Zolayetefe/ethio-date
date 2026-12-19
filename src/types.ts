@@ -102,3 +102,21 @@ export interface WeekdayNameOptions {
   /** Target locale (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
   readonly lang?: SupportedLocale;
 }
+
+/**
+ * Options for {@link parseEthiopian}.
+ */
+export interface ParseEthiopianOptions {
+  /** Locale for localized month and weekday names (`'en'`, `'am'`, `'ti'`, or `'om'`). Defaults to `'en'`. */
+  readonly lang?: SupportedLocale;
+  /** Parse numeric tokens (`YYYY`, `MM`, `M`, `DD`, `D`) using canonical Ge'ez numerals. Defaults to `false`. */
+  readonly geez?: boolean;
+}
+
+/**
+ * Options for {@link parseGregorian}.
+ */
+export interface ParseGregorianOptions {
+  /** Locale for Gregorian month and weekday names. Only `'en'` is currently supported. Defaults to `'en'`. */
+  readonly lang?: 'en';
+}

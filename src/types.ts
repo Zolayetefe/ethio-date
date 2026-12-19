@@ -133,3 +133,11 @@ export interface CalendarOptions {
   /** Target calendar system (`'ethiopian'` or `'gregorian'`). */
   readonly calendar: CalendarSystem;
 }
+
+/**
+ * Ordering result returned by {@link compareDates}:
+ * - `-1`: first date is earlier than the second
+ * - `0`: both dates represent the same calendar day
+ * - `1`: first date is later than the second
+ */
+export type ComparisonResult = -1 | 0 | 1;

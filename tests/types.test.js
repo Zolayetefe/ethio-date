@@ -78,12 +78,17 @@ import {
   addMonths,
   addYears,
   diffDays,
+  compareDates,
+  isBefore,
+  isAfter,
+  isSameDay,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
   type CalendarDate,
   type CalendarOptions,
   type CalendarSystem,
+  type ComparisonResult,
   type DateInput,
   type EthiopianDate,
   type EthiopianDateStyle,
@@ -149,13 +154,17 @@ const nextDay: CalendarDate = addDays(parsedEth, 10, calOpts);
 const nextMonth: CalendarDate = addMonths(parsedEth, 1, calOpts);
 const nextYear: CalendarDate = addYears(parsedEth, 1, calOpts);
 const deltaDays: number = diffDays(parsedEth, nextDay, calOpts);
+const cmpRes: ComparisonResult = compareDates(parsedEth, nextDay, calOpts);
+const beforeFlag: boolean = isBefore(parsedEth, nextDay, calOpts);
+const afterFlag: boolean = isAfter(nextDay, parsedEth, calOpts);
+const sameFlag: boolean = isSameDay(parsedEth, parsedEth, calOpts);
 const cal: CalendarDate = fromJs;
 
 void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
   localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate,
-  nextMonth, nextYear, deltaDays, cal,
+  nextMonth, nextYear, deltaDays, cmpRes, beforeFlag, afterFlag, sameFlag, cal,
 ];
 `;
 

@@ -42,6 +42,14 @@ export {
   diffDays,
 } from './arithmetic.js';
 
+// Date comparison utilities
+export {
+  compareDates,
+  isAfter,
+  isBefore,
+  isSameDay,
+} from './comparison.js';
+
 // Formatting helpers
 export {
   formatDate,
@@ -107,6 +115,7 @@ export type {
   CalendarDate,
   CalendarOptions,
   CalendarSystem,
+  ComparisonResult,
   DateFormatPattern,
   DateInput,
   DateTuple,

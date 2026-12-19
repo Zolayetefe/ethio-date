@@ -65,4 +65,12 @@ test('CommonJS bundle exports and functionality', () => {
   assert.deepEqual(cjs.addMonths({ year: 2016, month: 12, day: 30 }, 1, { calendar: 'ethiopian' }), { year: 2016, month: 13, day: 5 });
   assert.deepEqual(cjs.addYears({ year: 2015, month: 13, day: 6 }, 1, { calendar: 'ethiopian' }), { year: 2016, month: 13, day: 5 });
   assert.equal(cjs.diffDays('2026-10-10', '2026-10-16', { calendar: 'gregorian' }), 6);
+
+  // CommonJS v1.2 date comparisons
+  assert.equal(typeof cjs.compareDates, 'function');
+  assert.equal(typeof cjs.isBefore, 'function');
+  assert.equal(typeof cjs.isAfter, 'function');
+  assert.equal(typeof cjs.isSameDay, 'function');
+  assert.equal(cjs.compareDates('2026-10-10', '2026-10-16', { calendar: 'gregorian' }), -1);
+  assert.equal(cjs.isSameDay([2016, 1, 1], { year: 2016, month: 1, day: 1 }, { calendar: 'ethiopian' }), true);
 });

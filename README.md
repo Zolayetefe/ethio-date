@@ -24,6 +24,9 @@
 - [Date Formatting](#date-formatting)
 - [Localization (`en`, `am`, `ti`, `om`)](#localization-en-am-ti-om)
 - [Ge'ez Numerals](#geez-numerals)
+- [Strict Parsing](#strict-parsing)
+- [JavaScript & ISO Interoperability](#javascript--iso-interoperability)
+- [Date Arithmetic, Comparison, Ranges & Month Info](#date-arithmetic-comparison-ranges--month-info)
 - [API Reference](#api-reference)
 - [Error Handling](#error-handling)
 - [Supported Environments](#supported-environments)
@@ -279,6 +282,116 @@ Note: Ge'ez numerals do not have a zero digit (`0` throws `RangeError`), and `fr
 
 ---
 
+## Strict Parsing
+
+Use `parseEthiopian()` and `parseGregorian()` when you need strict, explicit pattern parsing (unlike `parseDateInput()`, which extracts `YYYY-M-D` coordinates without range validation):
+
+```typescript
+import { parseEthiopian, parseGregorian } from 'ethio-date';
+
+parseEthiopian('01/01/2019', 'DD/MM/YYYY');
+// => { year: 2019, month: 1, day: 1 }
+
+parseEthiopian('8 Tahsas 2019', 'D MMMM YYYY', { lang: 'en' });
+// => { year: 2019, month: 4, day: 8 }
+
+parseEthiopian('፲፯ ታኅሣሥ ፳፻፲፱', 'D MMMM YYYY', { lang: 'am', geez: true });
+// => { year: 2019, month: 4, day: 17 }
+
+parseGregorian('2026-10-16', 'YYYY-MM-DD');
+// => { year: 2026, month: 10, day: 16 }
+
+parseGregorian('Friday, 16 October 2026', 'EEEE, D MMMM YYYY');
+// => { year: 2026, month: 10, day: 16 }
+```
+
+Supported tokens: `YYYY`, `MM`, `M`, `MMMM`, `DD`, `D`, and `EEEE`.
+
+- Never uses `Date.parse()` and never silently rolls over invalid dates.
+- Rejects invalid Pagume days, invalid Feb 29 dates, incomplete input, unexpected leading/trailing characters, conflicting duplicate tokens, and mismatched `EEEE` weekday names.
+- Normalizes casing for Latin scripts and straight/curly apostrophes (`'` ↔ `’`) for Afan Oromo `Qaam’ee`.
+- `parseGregorian()` currently supports English (`lang: 'en'`) month and weekday names.
+
+---
+
+## JavaScript & ISO Interoperability
+
+```typescript
+import { toGregorianISO, toJSDate, toEthiopianFromJSDate } from 'ethio-date';
+
+// Timezone-independent ISO date-only string (YYYY-MM-DD)
+toGregorianISO({ year: 2019, month: 2, day: 6 }); // "2026-10-16"
+toGregorianISO(1, 1, 1);                          // "0008-08-27"
+
+// New JavaScript Date anchored at 00:00:00.000Z (UTC date-only convention)
+const jsDate = toJSDate({ year: 2019, month: 2, day: 6 });
+jsDate.toISOString(); // "2026-10-16T00:00:00.000Z"
+
+// Preserves Gregorian years 8–99 (avoids Date.UTC() 1900-offset quirk)
+toJSDate(1, 1, 1).toISOString(); // "0008-08-27T00:00:00.000Z"
+
+// Lossless UTC round-trip
+toEthiopianFromJSDate(jsDate, { timeZone: 'UTC' }); // { year: 2019, month: 2, day: 6 }
+```
+
+> **UTC Date-Only Convention:** `toJSDate()` returns midnight UTC (`00:00:00.000Z`) rather than host local midnight. Both `toGregorianISO()` and `toJSDate()` enforce the shared 4-digit Gregorian upper bound (`<= 9999`, i.e., up to Ethiopian `9992-02-21`).
+
+---
+
+## Date Arithmetic, Comparison, Ranges & Month Info
+
+All calendar-aware operations require explicit `{ calendar: 'ethiopian' | 'gregorian' }`, never mutate inputs, and do not depend on the host machine timezone:
+
+```typescript
+import {
+  addDays,
+  addMonths,
+  addYears,
+  diffDays,
+  compareDates,
+  isBefore,
+  isAfter,
+  isSameDay,
+  isWithinRange,
+  getDaysInRange,
+  getMonthInfo,
+} from 'ethio-date';
+
+const eth = { calendar: 'ethiopian' as const };
+const greg = { calendar: 'gregorian' as const };
+
+// Arithmetic (day-clamping on month/year boundaries)
+addDays({ year: 2015, month: 13, day: 6 }, 1, eth);     // { year: 2016, month: 1, day: 1 }
+addMonths({ year: 2016, month: 12, day: 30 }, 1, eth);  // { year: 2016, month: 13, day: 5 } (clamped)
+addMonths('2024-01-31', 1, greg);                       // { year: 2024, month: 2, day: 29 } (clamped)
+addYears({ year: 2015, month: 13, day: 6 }, 1, eth);    // { year: 2016, month: 13, day: 5 } (clamped)
+diffDays('2026-10-10', '2026-10-16', greg);             // 6 (end - start)
+
+// Comparison (-1 | 0 | 1 and booleans)
+compareDates('2015-13-06', '2016-01-01', eth);          // -1
+isBefore('2015-13-06', '2016-01-01', eth);              // true
+isAfter('2016-01-01', '2015-13-06', eth);               // true
+isSameDay('2016-01-01', [2016, 1, 1], eth);             // true
+
+// Ranges (inclusive by default; O(1) day count with zero array allocation)
+isWithinRange('2015-13-06', '2015-12-30', '2016-01-02', eth); // true
+getDaysInRange('2015-01-01', '2015-13-06', eth);              // 366
+getDaysInRange('2026-10-10', '2026-10-12', {
+  calendar: 'gregorian',
+  inclusiveStart: true,
+  inclusiveEnd: false,
+}); // 2
+
+// Month metadata (single JDN lookup, strict year/month validation)
+getMonthInfo(2015, 13, eth);
+// => { calendar: 'ethiopian', year: 2015, month: 13, daysInMonth: 6, firstWeekday: 3, lastWeekday: 1 }
+```
+
+- Ethiopian `addMonths()` uses the full **13-month cycle** (`Meskerem`–`Pagume`): month 12 + 1 enters `Pagume`, and `Pagume` + 1 enters `Meskerem` of the following year with day clamping.
+- `isWithinRange()` and `getDaysInRange()` throw `RangeError` if `start > end`.
+
+---
+
 ## API Reference
 
 ### Conversion & Current Date
@@ -308,6 +421,24 @@ Note: Ge'ez numerals do not have a zero digit (`0` throws `RangeError`), and `fr
 | `fromGeezNumerals` | `(input: string) => number` | Parses canonical Ge'ez numeral string to positive integer |
 | `getEthiopianLocale` | `(lang?: SupportedLocale \| string) => EthiopianLocaleData` | Returns centralized locale bundle |
 | `resolveEthiopianLocale` | `(options?: { lang?: unknown }) => EthiopianLocaleData` | Validates and resolves locale options |
+
+### Parsing, Interop, Arithmetic, Comparison, Ranges & Month Info
+
+| Function | Signature | Description |
+| :--- | :--- | :--- |
+| `parseEthiopian` | `(input, pattern, options?: ParseEthiopianOptions) => EthiopianDate` | Strict Ethiopian parser (`en`/`am`/`ti`/`om`, optional `geez`) |
+| `parseGregorian` | `(input, pattern, options?: ParseGregorianOptions) => GregorianDate` | Strict Gregorian parser (numeric & English named patterns) |
+| `toGregorianISO` | `(input: DateInput \| (y, m, d)) => string` | Converts Ethiopian date to `YYYY-MM-DD` (Gregorian year `<= 9999`) |
+| `toJSDate` | `(input: DateInput \| (y, m, d)) => Date` | Converts Ethiopian date to UTC midnight `Date` (preserves years `8–99`) |
+| `addDays` | `(date, days, options: CalendarOptions) => CalendarDate` | O(1) JDN signed day addition/subtraction |
+| `addMonths` | `(date, months, options: CalendarOptions) => CalendarDate` | Signed month arithmetic with month-end clamping (13/12 months) |
+| `addYears` | `(date, years, options: CalendarOptions) => CalendarDate` | Signed year arithmetic with leap-day clamping |
+| `diffDays` | `(start, end, options: CalendarOptions) => number` | Signed integer difference (`endJDN - startJDN`) |
+| `compareDates` | `(a, b, options: CalendarOptions) => ComparisonResult` | Returns `-1`, `0`, or `1` via JDN ordering |
+| `isBefore` / `isAfter` / `isSameDay` | `(a, b, options: CalendarOptions) => boolean` | Calendar-aware boolean comparisons |
+| `isWithinRange` | `(date, start, end, options: RangeOptions) => boolean` | Bounds check (inclusive by default; throws on reversed range) |
+| `getDaysInRange` | `(start, end, options: RangeOptions) => number` | O(1) zero-allocation day count in range |
+| `getMonthInfo` | `(year, month, options: CalendarOptions) => MonthInfo` | Returns `daysInMonth`, `firstWeekday`, and `lastWeekday` |
 
 ### Validation, Leap Years & JDN
 
@@ -388,21 +519,31 @@ console.log(label, dayName);
 
 ## Performance & Supported Range
 
-- **Supported Ethiopian Range**: Year `1` Meskerem `1` to Year `9999` Pagume `6`
-- **Supported Gregorian Range**: August `27`, `8` CE to December `31`, `9999` CE
-  *(Note: Ethiopian years `9993`–`9999` map to Gregorian years `10000`–`10007`, so `toEthiopian(toGregorian(9999, 13, 6))` throws `RangeError` because Gregorian input is capped at `9999`.)*
+- **Shared Bidirectional Range**: Gregorian `0008-08-27`–`9999-12-31` ↔ Ethiopian `1-01-01`–`9992-02-21`
+- **v1.1 Forward Ethiopian Range**: Year `1` Meskerem `1` to Year `9999` Pagume `6`
+  *(Note: Ethiopian years `9992-02-22`–`9999-13-06` map to Gregorian years `10000`–`10007`. `toGregorian()` retains v1.1 compatibility, while `toGregorianISO()` and `toJSDate()` enforce the 4-digit Gregorian cap `<= 9999`.)*
 
-Measured with `npm run benchmark` on Node.js `v25.2.1` (`x64-win32`, 1,000,000 iterations):
+Measured with `npm run benchmark` on Node.js `v26.11.1` (`x64-win32`, 1,000,000 iterations for core ops, 200,000 for strict parsing):
 
 | Operation | Throughput | Latency |
 | :--- | :--- | :--- |
-| `toEthiopian(y, m, d)` | **25.2M ops/sec** | 39.70 ns |
-| `toEthiopian({ year, month, day })` | **22.3M ops/sec** | 44.88 ns |
-| `toEthiopian("YYYY-MM-DD")` | **5.4M ops/sec** | 186.04 ns |
-| `toGregorian(y, m, d)` | **22.8M ops/sec** | 43.84 ns |
-| `isValidGregorianDate(y, m, d)` | **157.0M ops/sec** | 6.37 ns |
-| `isValidEthiopianDate(y, m, d)` | **138.4M ops/sec** | 7.23 ns |
-| `toEthiopianBatch` (10,000 items) | **24.6M dates/sec** | 407 µs / batch |
+| `toEthiopian(y, m, d)` | **10.1M ops/sec** | 98.54 ns |
+| `toGregorian(y, m, d)` | **7.3M ops/sec** | 136.82 ns |
+| `isValidEthiopianDate(y, m, d)` | **56.0M ops/sec** | 17.85 ns |
+| `getMonthInfo(year, month, eth)` | **12.7M ops/sec** | 78.68 ns |
+| `addYears(ethDate, 1)` | **10.2M ops/sec** | 97.89 ns |
+| `addMonths(ethDate, 2)` | **7.1M ops/sec** | 140.95 ns |
+| `addDays(ethDate, 30)` | **4.8M ops/sec** | 208.37 ns |
+| `compareDates(a, b, eth)` | **4.3M ops/sec** | 230.40 ns |
+| `getDaysInRange(start, end, eth)` | **3.6M ops/sec** | 276.24 ns |
+| `diffDays(start, end, greg)` | **3.5M ops/sec** | 282.07 ns |
+| `isWithinRange(d, start, end, eth)` | **2.8M ops/sec** | 355.03 ns |
+| `toJSDate(ethDate)` | **786K ops/sec** | 1.27 µs |
+| `toGregorianISO(ethDate)` | **421K ops/sec** | 2.38 µs |
+| `parseEthiopian("YYYY-MM-DD")` | **78K ops/sec** | 12.80 µs |
+| `parseGregorian("YYYY-MM-DD")` | **71K ops/sec** | 14.02 µs |
+
+*(Absolute throughput varies by CPU load and Node.js version.)*
 
 ---
 

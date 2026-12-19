@@ -49,6 +49,12 @@ async function init() {
     toGeezNumerals,
     ETHIOPIAN_LOCALES,
     formatDate,
+    parseEthiopian,
+    toGregorianISO,
+    addDays,
+    addMonths,
+    diffDays,
+    getMonthInfo,
   } = api;
 
   const tzSelect = el('timezone-select');
@@ -65,6 +71,10 @@ async function init() {
   const ethYear = el('eth-year');
   const ethMonth = el('eth-month');
   const ethDay = el('eth-day');
+
+  const arithDays = el('arith-days');
+  const arithMonths = el('arith-months');
+  const parseInput = el('parse-input');
 
   function getOptions() {
     const rawTz = tzSelect.value;
@@ -183,6 +193,41 @@ async function init() {
     ].join('\n');
   }
 
+  function renderV12Utilities() {
+    const { timeZone, lang } = getOptions();
+    const errorEl = el('v12-error');
+    const outputEl = el('v12-output');
+    const y = Number(ethYear.value);
+    const m = Number(ethMonth.value);
+    const d = Number(ethDay.value);
+    const dayOffset = Number(arithDays.value);
+    const monthOffset = Number(arithMonths.value);
+    const ethOpts = { calendar: 'ethiopian' };
+
+    try {
+      const base = { year: y, month: m, day: d };
+      const plusDays = addDays(base, dayOffset, ethOpts);
+      const plusMonths = addMonths(base, monthOffset, ethOpts);
+      const todayEth = nowEthiopian({ timeZone });
+      const delta = diffDays(todayEth, base, ethOpts);
+      const info = getMonthInfo(y, m, ethOpts);
+      const parsed = parseEthiopian(parseInput.value, 'DD/MM/YYYY');
+
+      hideError(errorEl);
+      outputEl.classList.remove('hidden');
+      el('v12-add-days').textContent = formatEthiopian(plusDays, { lang });
+      el('v12-add-months').textContent = formatEthiopian(plusMonths, { lang });
+      el('v12-diff-days').textContent = `${delta} day(s)`;
+      el('v12-month-info').textContent =
+        `${info.daysInMonth} days (${getEthiopianWeekdayName(info.firstWeekday, { lang })} – ${getEthiopianWeekdayName(info.lastWeekday, { lang })})`;
+      el('v12-parsed').textContent = formatEthiopian(parsed, { lang });
+      el('v12-greg-iso').textContent = toGregorianISO(base);
+    } catch (err) {
+      outputEl.classList.add('hidden');
+      showError(errorEl, err);
+    }
+  }
+
   function renderAll() {
     const { lang } = getOptions();
     populateEthiopianMonths(lang);
@@ -190,6 +235,7 @@ async function init() {
     renderToday();
     renderGregorianToEthiopian();
     renderEthiopianToGregorian();
+    renderV12Utilities();
     renderCodePreview();
   }
 
@@ -214,12 +260,18 @@ async function init() {
   for (const input of [ethYear, ethMonth, ethDay]) {
     input.addEventListener('input', () => {
       renderEthiopianToGregorian();
+      renderV12Utilities();
       renderCodePreview();
     });
     input.addEventListener('change', () => {
       renderEthiopianToGregorian();
+      renderV12Utilities();
       renderCodePreview();
     });
+  }
+
+  for (const input of [arithDays, arithMonths, parseInput]) {
+    input.addEventListener('input', renderV12Utilities);
   }
 
   for (const control of [tzSelect, localeSelect, styleSelect, geezToggle]) {

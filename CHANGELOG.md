@@ -2,6 +2,29 @@
 
 All notable changes to `ethio-date` are documented in this file.
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- **Strict Pattern-Based Parsing**: `parseEthiopian(input, pattern, options?)` and `parseGregorian(input, pattern, options?)` with deterministic left-to-right tokenization (`YYYY`, `MMMM`, `EEEE`, `MM`, `DD`, `M`, `D`), localized Ethiopian month/weekday names (`en`, `am`, `ti`, `om`), case normalization, Afan Oromo apostrophe normalization (`'` ↔ `’`), opt-in canonical Ge'ez numeral parsing (`{ geez: true }`), weekday mismatch rejection, and strict rejection of invalid dates, Pagume errors, incomplete input, and unexpected characters.
+- **JavaScript & ISO Interoperability**: `toGregorianISO(input | (y, m, d))` returning `YYYY-MM-DD` without timezone shift, and `toJSDate(input | (y, m, d))` returning a new `Date` at `00:00:00.000Z` via `setUTCFullYear()` to preserve Gregorian years `8–99` (avoiding `Date.UTC()`'s 1900-offset quirk). Both enforce the shared 4-digit Gregorian upper bound (`<= 9999`).
+- **Calendar-Aware Date Arithmetic**: `addDays()`, `addMonths()`, `addYears()`, and `diffDays()` with explicit `CalendarOptions` (`{ calendar: 'ethiopian' | 'gregorian' }`). Supports signed safe integer offsets, Ethiopian 13-month cycle and Pagume clamping, Gregorian month-end and leap-day clamping, O(1) JDN arithmetic for day operations, and guaranteed immutability.
+- **Date Comparison Utilities**: `compareDates()` (`-1 | 0 | 1`), `isBefore()`, `isAfter()`, and `isSameDay()` using O(1) JDN ordering.
+- **Date Range Utilities**: `isWithinRange()` and `getDaysInRange()` supporting configurable `inclusiveStart` / `inclusiveEnd` boundaries (inclusive by default), O(1) zero-allocation day counting, and `RangeError` on reversed ranges.
+- **Month Information**: `getMonthInfo(year, month, options)` returning `{ calendar, year, month, daysInMonth, firstWeekday, lastWeekday }` with strict year/month validation and a single JDN computation.
+- **Shared Types**: `CalendarSystem`, `CalendarOptions`, `ComparisonResult`, `MonthInfo`, `ParseEthiopianOptions`, `ParseGregorianOptions`, and `RangeOptions`.
+- **Testing & Benchmarks**: Added `tests/parse.test.js`, `tests/interop.test.js`, `tests/arithmetic.test.js`, `tests/comparison.test.js`, `tests/range.test.js`, `tests/month.test.js`, and `tests/real-world.test.js`, expanded DST/early-year/boundary tests in `tests/timezone.test.js`, added v1.2 benchmark coverage, and added a minimal v1.2 utilities demo to the playground.
+
+### Fixed
+
+- Extended the UTC fast-path in `toEthiopianFromJSDate()` to handle `Etc/UTC`, `GMT`, and `Etc/GMT` aliases without allocating `Intl.DateTimeFormat` instances.
+- Fixed `benchmarks/benchmark.js` warmup count for batch benchmarks (`10` instead of `50,000`) so `npm run benchmark` finishes in seconds.
+
+### Backward Compatibility Notes (v1.1 → v1.2)
+
+- **Zero Breaking Changes**: All v1.0 and v1.1 public exports, signatures, and behaviors remain intact, including `parseDateInput()` and `toGregorian(9999, 13, 6)` returning Gregorian year `10007`.
+- **Shared Bidirectional Range**: Gregorian `0008-08-27`–`9999-12-31` ↔ Ethiopian `1-01-01`–`9992-02-21`. New interop APIs (`toGregorianISO`, `toJSDate`) enforce Gregorian year `<= 9999`.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

@@ -6,6 +6,18 @@ import {
   isValidEthiopianDate,
   isValidGregorianDate,
   formatDate,
+  parseEthiopian,
+  parseGregorian,
+  toGregorianISO,
+  toJSDate,
+  addDays,
+  addMonths,
+  addYears,
+  diffDays,
+  compareDates,
+  isWithinRange,
+  getDaysInRange,
+  getMonthInfo,
 } from '../dist/index.js';
 
 const ITERATIONS = 1_000_000;
@@ -43,9 +55,9 @@ const testEthiopianDates = [
 const testGregorianStrings = testGregorianDates.map(d => formatDate(d));
 const testEthiopianStrings = testEthiopianDates.map(d => formatDate(d));
 
-function runBenchmark(name, fn, iters = ITERATIONS) {
+function runBenchmark(name, fn, iters = ITERATIONS, warmup = WARMUP) {
   // Warmup
-  for (let i = 0; i < WARMUP; i++) {
+  for (let i = 0; i < warmup; i++) {
     fn(i % testGregorianDates.length);
   }
 
@@ -124,16 +136,71 @@ for (let i = 0; i < batchSize; i++) {
 
 runBenchmark(`toEthiopianBatch (${batchSize.toLocaleString()} items per call)`, () => {
   toEthiopianBatch(largeBatchG);
-}, 200);
+}, 200, 10);
 
 runBenchmark(`toGregorianBatch (${batchSize.toLocaleString()} items per call)`, () => {
   toGregorianBatch(largeBatchE);
-}, 200);
+}, 200, 10);
 
 console.log('\n--- 5. String Formatting ---');
 runBenchmark('formatDate({ year, month, day })', (i) => {
   const d = testGregorianDates[i];
   formatDate(d);
+});
+
+console.log('\n--- 6. v1.2 Utilities (Parsing, Interop, Arithmetic, Ranges, Month Info) ---');
+const ethOpts = { calendar: 'ethiopian' };
+const gregOpts = { calendar: 'gregorian' };
+const rangeStart = { year: 2015, month: 1, day: 1 };
+const rangeEnd = { year: 2020, month: 1, day: 1 };
+
+runBenchmark('parseEthiopian("YYYY-MM-DD")', (i) => {
+  parseEthiopian(testEthiopianStrings[i], 'YYYY-MM-DD');
+}, 200_000);
+
+runBenchmark('parseGregorian("YYYY-MM-DD")', (i) => {
+  parseGregorian(testGregorianStrings[i], 'YYYY-MM-DD');
+}, 200_000);
+
+runBenchmark('toGregorianISO(ethDate)', (i) => {
+  toGregorianISO(testEthiopianDates[i]);
+});
+
+runBenchmark('toJSDate(ethDate)', (i) => {
+  toJSDate(testEthiopianDates[i]);
+});
+
+runBenchmark('addDays(ethDate, 30)', (i) => {
+  addDays(testEthiopianDates[i], 30, ethOpts);
+});
+
+runBenchmark('addMonths(ethDate, 2)', (i) => {
+  addMonths(testEthiopianDates[i], 2, ethOpts);
+});
+
+runBenchmark('addYears(ethDate, 1)', (i) => {
+  addYears(testEthiopianDates[i], 1, ethOpts);
+});
+
+runBenchmark('diffDays(start, end, greg)', (i) => {
+  diffDays(testGregorianDates[i], testGregorianDates[(i + 1) % testGregorianDates.length], gregOpts);
+});
+
+runBenchmark('compareDates(a, b, eth)', (i) => {
+  compareDates(testEthiopianDates[i], testEthiopianDates[(i + 1) % testEthiopianDates.length], ethOpts);
+});
+
+runBenchmark('isWithinRange(d, start, end, eth)', (i) => {
+  isWithinRange(testEthiopianDates[i], rangeStart, rangeEnd, ethOpts);
+});
+
+runBenchmark('getDaysInRange(start, end, eth)', () => {
+  getDaysInRange(rangeStart, rangeEnd, ethOpts);
+});
+
+runBenchmark('getMonthInfo(year, month, eth)', (i) => {
+  const d = testEthiopianDates[i];
+  getMonthInfo(d.year, d.month, ethOpts);
 });
 
 console.log('\n========================================================================');

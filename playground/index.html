@@ -157,6 +157,36 @@
         </article>
       </section>
 
+      <!-- v1.2 Utilities Demo -->
+      <section class="card">
+        <h2>v1.2 Utilities: Arithmetic, Range &amp; Month Info</h2>
+        <div class="triple-inputs">
+          <label class="field">
+            <span>Add Days (Ethiopian)</span>
+            <input type="number" id="arith-days" value="30" />
+          </label>
+          <label class="field">
+            <span>Add Months (Ethiopian)</span>
+            <input type="number" id="arith-months" value="1" />
+          </label>
+          <label class="field">
+            <span>Parse String (<code>DD/MM/YYYY</code>)</span>
+            <input type="text" id="parse-input" value="08/04/2019" />
+          </label>
+        </div>
+        <div id="v12-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="v12-output" class="result-box">
+          <dl class="meta-list">
+            <div><dt>Date + Days</dt><dd id="v12-add-days">—</dd></div>
+            <div><dt>Date + Months</dt><dd id="v12-add-months">—</dd></div>
+            <div><dt>Days Between Today &amp; Selected</dt><dd id="v12-diff-days">—</dd></div>
+            <div><dt>Month Info (days / 1st–last weekday)</dt><dd id="v12-month-info">—</dd></div>
+            <div><dt>Strict Parse Result</dt><dd id="v12-parsed">—</dd></div>
+            <div><dt>Gregorian ISO (<code>toGregorianISO</code>)</dt><dd id="v12-greg-iso">—</dd></div>
+          </dl>
+        </div>
+      </section>
+
       <!-- Live Code Snippet -->
       <section class="card code-card">
         <h2>Generated Code</h2>

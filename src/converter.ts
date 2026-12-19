@@ -165,7 +165,13 @@ function resolveGregorianFromJSDate(
     throw new RangeError('Invalid timeZone: time zone string must not be empty.');
   }
 
-  if (timeZone.toUpperCase() === 'UTC') {
+  const upperTz = timeZone.toUpperCase();
+  if (
+    upperTz === 'UTC' ||
+    upperTz === 'ETC/UTC' ||
+    upperTz === 'GMT' ||
+    upperTz === 'ETC/GMT'
+  ) {
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth() + 1;
     const day = date.getUTCDate();

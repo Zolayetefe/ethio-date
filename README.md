@@ -41,7 +41,7 @@
 
 Many JavaScript Ethiopian calendar snippets rely on loop-based year/month counting or `Date` mutations that silently shift dates across timezones or accept invalid Pagume days. `ethio-date` is built for production use:
 
-| Capability | Typical Ad-Hoc Helpers | `ethio-date` v1.1 |
+| Capability | Typical Ad-Hoc Helpers | `ethio-date` v1.2 |
 | :--- | :--- | :--- |
 | Conversion Complexity | $O(\text{year})$ loops | **$O(1)$ JDN arithmetic** (~25M ops/sec) |
 | Invalid Dates (e.g. Pagume 6 in common year) | Silent rollover / corrupt output | **Explicit `TypeError` / `RangeError`** |
@@ -241,18 +241,19 @@ getEthiopianWeekdayName(2019, 4, 17, { lang: 'ti' });  // "ቀዳም"
 getEthiopianWeekdayName(2019, 4, 17, { lang: 'om' });  // "Sanbata"
 
 // Full formatting in Tigrinya and Afan Oromo
-formatEthiopian(2019, 4, 8, { lang: 'ti', style: 'full' }); // "ሓሙስ፣ 8 ታሕሳስ 2019"
-formatEthiopian(2019, 4, 8, { lang: 'om', style: 'full' }); // "Kamisa, 8 Muddee 2019"
+formatEthiopian(2019, 4, 8, { lang: 'ti', style: 'full' }); // "ሓሙስ፣ 8 ታሕሳስ 2019 ዓ/ም"
+formatEthiopian(2019, 4, 8, { lang: 'om', style: 'full' }); // "Kamisa, 8 Muddee 2019 A.L.I."
 
 // Inspect locale completeness metadata
-console.log(ETHIOPIAN_LOCALES.ti.complete); // false
+console.log(ETHIOPIAN_LOCALES.ti.complete); // true
+console.log(ETHIOPIAN_LOCALES.om.complete); // true
 console.log(ETHIOPIAN_LOCALES.ti.notes);
 ```
 
-> **Localization Transparency Note**:
-> - `en` and `am` are marked `complete: true` (including Amharic day/era labels `ቀን` and `ዓ.ም.`).
-> - `ti` (`ETHIOPIAN_LOCALES.ti.complete === false`) uses Unicode CLDR (`ti-u-ca-ethiopic`) month and weekday names; localized day/era suffix labels are intentionally omitted rather than invented.
-> - `om` (`ETHIOPIAN_LOCALES.om.complete === false`) uses Unicode CLDR (`om`) weekday names and standard Afan Oromo Ethiopian calendar month order (`Fulbaana`–`Qaam’ee`); localized day/era labels are omitted and dialectal orthography variants exist.
+> **Localization Notes**:
+> - All four built-in locales (`en`, `am`, `ti`, `om`) are marked `complete: true`.
+> - `ti` uses Unicode CLDR / ICU (`ti-ET-u-ca-ethiopic`) month names, weekday names, and the era abbreviation `ዓ/ም` (*Amete Mihret*; traditional print also uses `ዓ.ም.`). Optional day-marker words (`ቀን` / `መዓልቲ`) are omitted to match ICU defaults.
+> - `om` uses Unicode CLDR (`om`) weekday names, standard Ethiopian calendar month order (`Fulbaana`–`Qaam’ee`), and the standard era abbreviation `A.L.I.` (*Akka Lakkoofsa Itoophiyaatti*). Dialectal spelling variants exist (e.g., `Mudde`/`Muddee`, `Amajji`/`Amajjii`, `Qaam'ee`/`Qaam’ee`/`Qaammee`).
 
 ---
 
@@ -301,16 +302,20 @@ parseEthiopian('፲፯ ታኅሣሥ ፳፻፲፱', 'D MMMM YYYY', { lang: 'am', 
 parseGregorian('2026-10-16', 'YYYY-MM-DD');
 // => { year: 2026, month: 10, day: 16 }
 
+parseGregorian('+010007-11-10', '+YYYYYY-MM-DD');
+// => { year: 10007, month: 11, day: 10 } (ISO 8601 expanded year)
+
 parseGregorian('Friday, 16 October 2026', 'EEEE, D MMMM YYYY');
 // => { year: 2026, month: 10, day: 16 }
 ```
 
-Supported tokens: `YYYY`, `MM`, `M`, `MMMM`, `DD`, `D`, and `EEEE`.
+Supported tokens: `YYYY`, `+YYYYYY` (Gregorian ISO 8601 expanded years `1`–`10007-11-10`), `MM`, `M`, `MMMM`, `DD`, `D`, and `EEEE`.
 
 - Never uses `Date.parse()` and never silently rolls over invalid dates.
 - Rejects invalid Pagume days, invalid Feb 29 dates, incomplete input, unexpected leading/trailing characters, conflicting duplicate tokens, and mismatched `EEEE` weekday names.
-- Normalizes casing for Latin scripts and straight/curly apostrophes (`'` ↔ `’`) for Afan Oromo `Qaam’ee`.
+- Normalizes casing for Latin scripts and apostrophe/glottal variants (`'`, `’`, `ʻ`, `ʿ`) for Afan Oromo `Qaam’ee`.
 - `parseGregorian()` currently supports English (`lang: 'en'`) month and weekday names.
+- Unseparated variable-width numeric or Ge'ez tokens (e.g., `DMYYYY`) are rejected as ambiguous; fixed-width Arabic patterns (`YYYYMMDD`, `DDMMYYYY`) are supported.
 
 ---
 
@@ -319,22 +324,24 @@ Supported tokens: `YYYY`, `MM`, `M`, `MMMM`, `DD`, `D`, and `EEEE`.
 ```typescript
 import { toGregorianISO, toJSDate, toEthiopianFromJSDate } from 'ethio-date';
 
-// Timezone-independent ISO date-only string (YYYY-MM-DD)
+// Timezone-independent ISO date-only string
 toGregorianISO({ year: 2019, month: 2, day: 6 }); // "2026-10-16"
 toGregorianISO(1, 1, 1);                          // "0008-08-27"
+toGregorianISO(9999, 13, 6);                      // "+010007-11-10" (ISO 8601 expanded year)
 
 // New JavaScript Date anchored at 00:00:00.000Z (UTC date-only convention)
 const jsDate = toJSDate({ year: 2019, month: 2, day: 6 });
 jsDate.toISOString(); // "2026-10-16T00:00:00.000Z"
 
 // Preserves Gregorian years 8–99 (avoids Date.UTC() 1900-offset quirk)
-toJSDate(1, 1, 1).toISOString(); // "0008-08-27T00:00:00.000Z"
+toJSDate(1, 1, 1).toISOString();     // "0008-08-27T00:00:00.000Z"
+toJSDate(9999, 13, 6).toISOString(); // "+010007-11-10T00:00:00.000Z"
 
-// Lossless UTC round-trip
+// Lossless UTC round-trip (within standard Gregorian 4-digit range <= 9999)
 toEthiopianFromJSDate(jsDate, { timeZone: 'UTC' }); // { year: 2019, month: 2, day: 6 }
 ```
 
-> **UTC Date-Only Convention:** `toJSDate()` returns midnight UTC (`00:00:00.000Z`) rather than host local midnight. Both `toGregorianISO()` and `toJSDate()` enforce the shared 4-digit Gregorian upper bound (`<= 9999`, i.e., up to Ethiopian `9992-02-21`).
+> **UTC Date-Only Convention:** `toJSDate()` returns midnight UTC (`00:00:00.000Z`) rather than host local midnight. Both `toGregorianISO()` and `toJSDate()` support the full Ethiopian calendar range (`1-01-01`–`9999-13-06`), using ISO 8601 expanded signed 6-digit years (`+YYYYYY-MM-DD`) for Gregorian years `10000–10007`.
 
 ---
 
@@ -428,8 +435,8 @@ getMonthInfo(2015, 13, eth);
 | :--- | :--- | :--- |
 | `parseEthiopian` | `(input, pattern, options?: ParseEthiopianOptions) => EthiopianDate` | Strict Ethiopian parser (`en`/`am`/`ti`/`om`, optional `geez`) |
 | `parseGregorian` | `(input, pattern, options?: ParseGregorianOptions) => GregorianDate` | Strict Gregorian parser (numeric & English named patterns) |
-| `toGregorianISO` | `(input: DateInput \| (y, m, d)) => string` | Converts Ethiopian date to `YYYY-MM-DD` (Gregorian year `<= 9999`) |
-| `toJSDate` | `(input: DateInput \| (y, m, d)) => Date` | Converts Ethiopian date to UTC midnight `Date` (preserves years `8–99`) |
+| `toGregorianISO` | `(input: DateInput \| (y, m, d)) => string` | Converts Ethiopian date to ISO 8601 (`YYYY-MM-DD`, or `+YYYYYY-MM-DD` for years `10000–10007`) |
+| `toJSDate` | `(input: DateInput \| (y, m, d)) => Date` | Converts Ethiopian date to UTC midnight `Date` (full Ethiopian `1`–`9999`, preserves years `8–99`) |
 | `addDays` | `(date, days, options: CalendarOptions) => CalendarDate` | O(1) JDN signed day addition/subtraction |
 | `addMonths` | `(date, months, options: CalendarOptions) => CalendarDate` | Signed month arithmetic with month-end clamping (13/12 months) |
 | `addYears` | `(date, years, options: CalendarOptions) => CalendarDate` | Signed year arithmetic with leap-day clamping |
@@ -519,31 +526,44 @@ console.log(label, dayName);
 
 ## Performance & Supported Range
 
-- **Shared Bidirectional Range**: Gregorian `0008-08-27`–`9999-12-31` ↔ Ethiopian `1-01-01`–`9992-02-21`
-- **v1.1 Forward Ethiopian Range**: Year `1` Meskerem `1` to Year `9999` Pagume `6`
-  *(Note: Ethiopian years `9992-02-22`–`9999-13-06` map to Gregorian years `10000`–`10007`. `toGregorian()` retains v1.1 compatibility, while `toGregorianISO()` and `toJSDate()` enforce the 4-digit Gregorian cap `<= 9999`.)*
+- **Standard Bidirectional Range (`MIN_SUPPORTED_YEAR`–`MAX_SUPPORTED_YEAR`)**: Gregorian `0008-08-27`–`9999-12-31` ↔ Ethiopian `1-01-01`–`9992-02-21`
+- **Full Ethiopian Output Range** (`toGregorian()`, `toGregorianISO()`, `toJSDate()`): Ethiopian `1-01-01`–`9999-13-06` → Gregorian `0008-08-27`–`+010007-11-10` (ISO 8601 expanded signed 6-digit years for `10000–10007`)
+- **`parseGregorian()`**: `0001-01-01`–`9999-12-31` with `YYYY`; up to `+010007-11-10` with explicit `+YYYYYY`
+- **`toEthiopian()` / `toEthiopianFromJSDate()` / `isValidGregorianDate()`**: capped at `MAX_SUPPORTED_YEAR = 9999` to preserve v1.0/v1.1 compatibility.
 
-Measured with `npm run benchmark` on Node.js `v26.11.1` (`x64-win32`, 1,000,000 iterations for core ops, 200,000 for strict parsing):
+Measured with `npm run benchmark` (three consecutive runs, **median results**) on:
+- **Node.js:** `v26.11.1`
+- **OS / Arch:** Windows 11 (`Windows_NT 10.0.26300`), `x64`
+- **CPU:** Intel Core i5-8365U @ 1.60GHz
+- **Iterations / Warmup:** `1,000,000` / `50,000` (core ops); `200,000` / `50,000` (strict parsing); `200` / `10` (10k-item batches)
 
-| Operation | Throughput | Latency |
-| :--- | :--- | :--- |
-| `toEthiopian(y, m, d)` | **10.1M ops/sec** | 98.54 ns |
-| `toGregorian(y, m, d)` | **7.3M ops/sec** | 136.82 ns |
-| `isValidEthiopianDate(y, m, d)` | **56.0M ops/sec** | 17.85 ns |
-| `getMonthInfo(year, month, eth)` | **12.7M ops/sec** | 78.68 ns |
-| `addYears(ethDate, 1)` | **10.2M ops/sec** | 97.89 ns |
-| `addMonths(ethDate, 2)` | **7.1M ops/sec** | 140.95 ns |
-| `addDays(ethDate, 30)` | **4.8M ops/sec** | 208.37 ns |
-| `compareDates(a, b, eth)` | **4.3M ops/sec** | 230.40 ns |
-| `getDaysInRange(start, end, eth)` | **3.6M ops/sec** | 276.24 ns |
-| `diffDays(start, end, greg)` | **3.5M ops/sec** | 282.07 ns |
-| `isWithinRange(d, start, end, eth)` | **2.8M ops/sec** | 355.03 ns |
-| `toJSDate(ethDate)` | **786K ops/sec** | 1.27 µs |
-| `toGregorianISO(ethDate)` | **421K ops/sec** | 2.38 µs |
-| `parseEthiopian("YYYY-MM-DD")` | **78K ops/sec** | 12.80 µs |
-| `parseGregorian("YYYY-MM-DD")` | **71K ops/sec** | 14.02 µs |
+| Benchmark | Median ops/sec | Median ns/op |
+| :--- | ---: | ---: |
+| `toEthiopian(y, m, d)` | **10,690,899** | 93.54 |
+| `toEthiopian(obj)` | **9,565,680** | 104.54 |
+| `toEthiopian("YYYY-MM-DD")` | **1,566,824** | 638.23 |
+| `toGregorian(y, m, d)` | **6,130,419** | 163.12 |
+| `toGregorian(obj)` | **5,475,834** | 182.62 |
+| `toGregorian("YYYY-MM-DD")` | **1,445,117** | 691.99 |
+| `isValidGregorianDate()` | **27,036,819** | 36.99 |
+| `isValidEthiopianDate()` | **54,553,886** | 18.33 |
+| `toEthiopianBatch` (10k items) | **861** | 1,161,185.50 |
+| `toGregorianBatch` (10k items) | **556** | 1,797,425.00 |
+| `formatDate()` | **828,643** | 1,206.79 |
+| `parseEthiopian()` | **91,149** | 10,971.08 |
+| `parseGregorian()` | **125,231** | 7,985.21 |
+| `toGregorianISO()` | **2,793,239** | 358.01 |
+| `toJSDate()` | **1,823,809** | 548.30 |
+| `addDays()` | **8,491,293** | 117.77 |
+| `addMonths()` | **11,840,233** | 84.46 |
+| `addYears()` | **16,905,485** | 59.15 |
+| `diffDays()` | **4,613,855** | 216.74 |
+| `compareDates()` | **8,209,918** | 121.80 |
+| `isWithinRange()` | **5,846,257** | 171.05 |
+| `getDaysInRange()` | **7,596,273** | 131.64 |
+| `getMonthInfo()` | **23,692,303** | 42.21 |
 
-*(Absolute throughput varies by CPU load and Node.js version.)*
+*(Benchmark results depend on hardware, CPU load, and Node.js runtime version. Note: Replacing `formatDate()` inside `toGregorianISO()` with direct string formatting improved `toGregorianISO()` median throughput from ~556K ops/sec to ~2.79M ops/sec.)*
 
 ---
 

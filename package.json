@@ -1,6 +1,6 @@
 {
   "name": "ethio-date",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ultra-fast, zero-dependency Ethiopian ↔ Gregorian calendar converter with localization (en, am, ti, om), Ge'ez numerals, formatting, timezone helpers, and TypeScript support.",
   "type": "module",
   "main": "./dist/index.cjs",

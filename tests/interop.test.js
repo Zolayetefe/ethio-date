@@ -95,11 +95,24 @@ test('toGregorianISO and toJSDate match boundaries and reject invalid or out-of-
   assert.throws(() => toGregorianISO(0, 1, 1), (err) => err instanceof RangeError);
   assert.throws(() => toJSDate(0, 1, 1), (err) => err instanceof RangeError);
 
-  // Ethiopian dates whose Gregorian year exceeds 9999 must throw RangeError
-  assert.throws(() => toGregorianISO(9999, 13, 6), (err) => err instanceof RangeError);
-  assert.throws(() => toJSDate(9999, 13, 6), (err) => err instanceof RangeError);
-  // Existing toGregorian still preserves v1.1 behavior
-  assert.equal(toGregorian(9999, 13, 6).year, 10007);
+  // Ethiopian dates whose Gregorian year is 10000-10007 use ISO 8601 expanded +YYYYYY-MM-DD format
+  assert.equal(toGregorianISO(9992, 2, 21), '9999-12-31');
+  assert.equal(toGregorianISO(9992, 2, 22), '+010000-01-01');
+  assert.equal(toGregorianISO(9999, 13, 6), '+010007-11-10');
+
+  assert.equal(toJSDate(9992, 2, 21).toISOString(), '9999-12-31T00:00:00.000Z');
+  assert.equal(toJSDate(9992, 2, 22).toISOString(), '+010000-01-01T00:00:00.000Z');
+  const maxEthDate = toJSDate(9999, 13, 6);
+  assert.equal(maxEthDate.toISOString(), '+010007-11-10T00:00:00.000Z');
+  assert.equal(maxEthDate.getUTCFullYear(), 10007);
+  assert.equal(maxEthDate.getUTCMonth(), 10);
+  assert.equal(maxEthDate.getUTCDate(), 10);
+  assert.equal(maxEthDate.getUTCHours(), 0);
+  assert.deepEqual(toGregorian(9999, 13, 6), { year: 10007, month: 11, day: 10 });
+
+  // Ethiopian year > 9999 still throws RangeError
+  assert.throws(() => toGregorianISO(10000, 1, 1), (err) => err instanceof RangeError);
+  assert.throws(() => toJSDate(10000, 1, 1), (err) => err instanceof RangeError);
 
   // Type errors
   assert.throws(() => toGregorianISO(new Date()), (err) => err instanceof TypeError);

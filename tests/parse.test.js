@@ -248,3 +248,32 @@ test('formatEthiopian and parseEthiopian round-trip across all locales and 13 mo
   assert.deepEqual(parseDateInput('2026-10-16'), { year: 2026, month: 10, day: 16 });
   assert.deepEqual(parseDateInput('2026-1-5'), { year: 2026, month: 1, day: 5 });
 });
+
+test('parseGregorian supports ISO 8601 expanded +YYYYYY-MM-DD years up to +010007-11-10', () => {
+  assert.deepEqual(
+    parseGregorian('+002026-10-16', '+YYYYYY-MM-DD'),
+    { year: 2026, month: 10, day: 16 }
+  );
+  assert.deepEqual(
+    parseGregorian('+010000-01-01', '+YYYYYY-MM-DD'),
+    { year: 10000, month: 1, day: 1 }
+  );
+  assert.deepEqual(
+    parseGregorian('+010000-02-29', '+YYYYYY-MM-DD'),
+    { year: 10000, month: 2, day: 29 }
+  );
+  assert.deepEqual(
+    parseGregorian('+010007-11-10', '+YYYYYY-MM-DD'),
+    { year: 10007, month: 11, day: 10 }
+  );
+
+  // Reject invalid expanded dates and missing '+' sign
+  assert.throws(() => parseGregorian('+010001-02-29', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('+010007-11-11', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('+010008-01-01', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('+000000-01-01', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('010007-11-10', 'YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('2026-10-16', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseGregorian('+010007-11-10', 'YYYY-MM-DD'), (err) => err instanceof RangeError);
+  assert.throws(() => parseEthiopian('+002019-04-08', '+YYYYYY-MM-DD'), (err) => err instanceof RangeError);
+});

@@ -1,6 +1,8 @@
 import {
   ETHIOPIAN_WEEKDAY_NAMES_EN,
+  GREGORIAN_MONTH_DAYS,
   GREGORIAN_MONTH_NAMES_EN,
+  MIN_SUPPORTED_YEAR,
 } from './constants.js';
 import { fromGeezNumerals } from './geez.js';
 import { ethiopianToJDN, gregorianToJDN } from './jdn.js';
@@ -17,13 +19,19 @@ import {
   assertValidGregorianDate,
 } from './validation.js';
 
-type FormatToken = 'YYYY' | 'MMMM' | 'EEEE' | 'MM' | 'DD' | 'M' | 'D';
+// Upper Gregorian date corresponding to Ethiopian 9999-13-06 (ISO expanded "+010007-11-10").
+const MAX_EXPANDED_GREGORIAN_YEAR = 10007;
+const MAX_EXPANDED_GREGORIAN_MONTH = 11;
+const MAX_EXPANDED_GREGORIAN_DAY = 10;
+
+type FormatToken = 'YYYYYY' | 'YYYY' | 'MMMM' | 'EEEE' | 'MM' | 'DD' | 'M' | 'D';
 
 type PatternPart =
   | { readonly kind: 'token'; readonly value: FormatToken }
   | { readonly kind: 'literal'; readonly value: string };
 
 const KNOWN_TOKENS: readonly FormatToken[] = [
+  'YYYYYY',
   'YYYY',
   'MMMM',
   'EEEE',
@@ -253,6 +261,7 @@ interface ParsedFields {
   readonly month: number;
   readonly day: number;
   readonly weekday: number | undefined;
+  readonly usedExpandedYear: boolean;
 }
 
 function parseWithPattern(
@@ -270,14 +279,14 @@ function parseWithPattern(
   let hasDay = false;
   for (const part of parts) {
     if (part.kind !== 'token') continue;
-    if (part.value === 'YYYY') hasYear = true;
+    if (part.value === 'YYYY' || part.value === 'YYYYYY') hasYear = true;
     else if (part.value === 'MM' || part.value === 'M' || part.value === 'MMMM') hasMonth = true;
     else if (part.value === 'DD' || part.value === 'D') hasDay = true;
   }
 
   if (!hasYear || !hasMonth || !hasDay) {
     const missing: string[] = [];
-    if (!hasYear) missing.push('year (YYYY)');
+    if (!hasYear) missing.push('year (YYYY or +YYYYYY)');
     if (!hasMonth) missing.push('month (M, MM, or MMMM)');
     if (!hasDay) missing.push('day (D or DD)');
     throw new RangeError(
@@ -293,6 +302,7 @@ function parseWithPattern(
   let month: number | undefined;
   let day: number | undefined;
   let weekday: number | undefined;
+  let usedExpandedYear = false;
 
   for (let p = 0; p < parts.length; p++) {
     const part = parts[p]!;
@@ -336,10 +346,29 @@ function parseWithPattern(
     const isAdjacentFixedDigit =
       !useGeez &&
       nextPart?.kind === 'token' &&
-      (nextPart.value === 'YYYY' || nextPart.value === 'MM' || nextPart.value === 'DD');
+      (nextPart.value === 'YYYYYY' || nextPart.value === 'YYYY' || nextPart.value === 'MM' || nextPart.value === 'DD');
 
     let numResult: { readonly value: number; readonly nextCursor: number };
-    if (useGeez) {
+    if (token === 'YYYYYY') {
+      if (calendarLabel !== 'Gregorian') {
+        throw new RangeError(
+          `Expanded 6-digit year token "YYYYYY" is only supported by parseGregorian().`
+        );
+      }
+      const prevPart = parts[p - 1];
+      if (!prevPart || prevPart.kind !== 'literal' || !prevPart.value.endsWith('+')) {
+        throw new RangeError(
+          `ISO 8601 expanded year token "YYYYYY" must be preceded by "+" (e.g. "+YYYYYY-MM-DD").`
+        );
+      }
+      if (useGeez) {
+        throw new RangeError(`Expanded year token "YYYYYY" does not support Ge'ez numerals.`);
+      }
+      usedExpandedYear = true;
+      numResult = isAdjacentFixedDigit
+        ? readAdjacentFixedDigits(input, cursor, 6, token)
+        : readAsciiDigits(input, cursor, 6, 6, token);
+    } else if (useGeez) {
       numResult = readGeezNumber(input, cursor, token);
     } else if (token === 'YYYY') {
       if (isAdjacentFixedDigit) {
@@ -357,7 +386,7 @@ function parseWithPattern(
       numResult = readAsciiDigits(input, cursor, 1, 2, token);
     }
 
-    if (token === 'YYYY') {
+    if (token === 'YYYY' || token === 'YYYYYY') {
       year = assignComponent(year, numResult.value, 'year', input);
     } else if (token === 'MM' || token === 'M') {
       month = assignComponent(month, numResult.value, 'month', input);
@@ -378,6 +407,7 @@ function parseWithPattern(
     month: month!,
     day: day!,
     weekday,
+    usedExpandedYear,
   };
 }
 
@@ -460,15 +490,44 @@ export function parseEthiopian(
   return { year: parsed.year, month: parsed.month, day: parsed.day };
 }
 
+function assertValidGregorianExpandedDate(year: number, month: number, day: number): void {
+  if (year < MIN_SUPPORTED_YEAR || year > MAX_EXPANDED_GREGORIAN_YEAR) {
+    throw new RangeError(
+      `Expanded Gregorian year ${year} is outside supported range [${MIN_SUPPORTED_YEAR}, ${MAX_EXPANDED_GREGORIAN_YEAR}].`
+    );
+  }
+  if (month < 1 || month > 12) {
+    throw new RangeError(`Invalid Gregorian month: ${month}. Must be between 1 and 12.`);
+  }
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const maxDay = month === 2 ? (isLeap ? 29 : 28) : (GREGORIAN_MONTH_DAYS[month] ?? 30);
+  if (day < 1 || day > maxDay) {
+    throw new RangeError(
+      `Invalid day ${day} for Gregorian month ${month} in year ${year}. Month has ${maxDay} days.`
+    );
+  }
+  if (
+    year === MAX_EXPANDED_GREGORIAN_YEAR &&
+    (month > MAX_EXPANDED_GREGORIAN_MONTH ||
+      (month === MAX_EXPANDED_GREGORIAN_MONTH && day > MAX_EXPANDED_GREGORIAN_DAY))
+  ) {
+    throw new RangeError(
+      `Expanded Gregorian date +${String(year).padStart(6, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} exceeds the maximum supported Ethiopian-equivalent date (+010007-11-10).`
+    );
+  }
+}
+
 /**
  * Strictly parses a Gregorian date string using an explicit format pattern.
  *
- * Supported tokens: `YYYY`, `MMMM` (English), `MM`, `M`, `DD`, `D`, `EEEE` (English).
+ * Supported tokens: `YYYY`, `+YYYYYY` (ISO 8601 expanded year up to `+010007-11-10`),
+ * `MMMM` (English), `MM`, `M`, `DD`, `D`, `EEEE` (English).
  * Rejects invalid dates (including invalid Feb 29), incomplete input, unexpected characters,
  * and mismatched weekday names. Does not rely on `Date.parse()`.
  *
  * Examples:
  * - `parseGregorian('2026-10-16', 'YYYY-MM-DD')` -> `{ year: 2026, month: 10, day: 16 }`
+ * - `parseGregorian('+010007-11-10', '+YYYYYY-MM-DD')` -> `{ year: 10007, month: 11, day: 10 }`
  * - `parseGregorian('16 October 2026', 'D MMMM YYYY')` -> `{ year: 2026, month: 10, day: 16 }`
  *
  * @param input Date string to parse
@@ -504,7 +563,11 @@ export function parseGregorian(
     'Gregorian'
   );
 
-  assertValidGregorianDate(parsed.year, parsed.month, parsed.day);
+  if (parsed.usedExpandedYear) {
+    assertValidGregorianExpandedDate(parsed.year, parsed.month, parsed.day);
+  } else {
+    assertValidGregorianDate(parsed.year, parsed.month, parsed.day);
+  }
 
   if (parsed.weekday !== undefined) {
     const actualWeekday = (gregorianToJDN(parsed.year, parsed.month, parsed.day) + 1) % 7;

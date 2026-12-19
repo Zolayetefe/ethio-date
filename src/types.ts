@@ -151,3 +151,21 @@ export interface RangeOptions extends CalendarOptions {
   /** Include the end boundary date in the range. Defaults to `true`. */
   readonly inclusiveEnd?: boolean;
 }
+
+/**
+ * Metadata for a single calendar month returned by {@link getMonthInfo}.
+ */
+export interface MonthInfo {
+  /** Calendar system of the described month. */
+  readonly calendar: CalendarSystem;
+  /** Full calendar year. */
+  readonly year: number;
+  /** 1-based month number (1–13 for Ethiopian, 1–12 for Gregorian). */
+  readonly month: number;
+  /** Total number of days in the month (28–31 for Gregorian; 30, 5, or 6 for Ethiopian). */
+  readonly daysInMonth: number;
+  /** 0-based weekday index (`0` = Sunday .. `6` = Saturday) of day 1. */
+  readonly firstWeekday: Weekday;
+  /** 0-based weekday index (`0` = Sunday .. `6` = Saturday) of the last day. */
+  readonly lastWeekday: Weekday;
+}

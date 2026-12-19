@@ -84,6 +84,7 @@ import {
   isSameDay,
   isWithinRange,
   getDaysInRange,
+  getMonthInfo,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
   getEthiopianLocale,
@@ -99,6 +100,7 @@ import {
   type FormatEthiopianOptions,
   type GregorianDate,
   type JSDateOptions,
+  type MonthInfo,
   type ParseEthiopianOptions,
   type ParseGregorianOptions,
   type RangeOptions,
@@ -164,6 +166,7 @@ const sameFlag: boolean = isSameDay(parsedEth, parsedEth, calOpts);
 const rangeOpts: RangeOptions = { calendar: calSys, inclusiveStart: true, inclusiveEnd: false };
 const inRange: boolean = isWithinRange(parsedEth, parsedEth, nextDay, rangeOpts);
 const rangeCount: number = getDaysInRange(parsedEth, nextDay, rangeOpts);
+const monthInfo: MonthInfo = getMonthInfo(2015, 13, calOpts);
 const cal: CalendarDate = fromJs;
 
 void [
@@ -171,7 +174,7 @@ void [
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
   localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate,
   nextMonth, nextYear, deltaDays, cmpRes, beforeFlag, afterFlag, sameFlag, inRange,
-  rangeCount, cal,
+  rangeCount, monthInfo, cal,
 ];
 `;
 

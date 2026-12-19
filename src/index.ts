@@ -56,6 +56,11 @@ export {
   isWithinRange,
 } from './range.js';
 
+// Calendar month information
+export {
+  getMonthInfo,
+} from './month.js';
+
 // Formatting helpers
 export {
   formatDate,
@@ -131,6 +136,7 @@ export type {
   GregorianDate,
   GregorianMonth,
   JSDateOptions,
+  MonthInfo,
   ParseEthiopianOptions,
   ParseGregorianOptions,
   RangeOptions,

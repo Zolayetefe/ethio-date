@@ -79,4 +79,15 @@ test('CommonJS bundle exports and functionality', () => {
   assert.equal(typeof cjs.getDaysInRange, 'function');
   assert.equal(cjs.isWithinRange('2026-10-12', '2026-10-10', '2026-10-16', { calendar: 'gregorian' }), true);
   assert.equal(cjs.getDaysInRange({ year: 2015, month: 1, day: 1 }, { year: 2015, month: 13, day: 6 }, { calendar: 'ethiopian' }), 366);
+
+  // CommonJS v1.2 month information
+  assert.equal(typeof cjs.getMonthInfo, 'function');
+  assert.deepEqual(cjs.getMonthInfo(2015, 13, { calendar: 'ethiopian' }), {
+    calendar: 'ethiopian',
+    year: 2015,
+    month: 13,
+    daysInMonth: 6,
+    firstWeekday: 3,
+    lastWeekday: 1,
+  });
 });

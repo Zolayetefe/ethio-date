@@ -76,6 +76,7 @@ import {
   toJSDate,
   addDays,
   addMonths,
+  addYears,
   diffDays,
   ETHIOPIAN_LOCALES,
   SUPPORTED_LOCALES,
@@ -146,6 +147,7 @@ const calSys: CalendarSystem = 'ethiopian';
 const calOpts: CalendarOptions = { calendar: calSys };
 const nextDay: CalendarDate = addDays(parsedEth, 10, calOpts);
 const nextMonth: CalendarDate = addMonths(parsedEth, 1, calOpts);
+const nextYear: CalendarDate = addYears(parsedEth, 1, calOpts);
 const deltaDays: number = diffDays(parsedEth, nextDay, calOpts);
 const cal: CalendarDate = fromJs;
 
@@ -153,7 +155,7 @@ void [
   batchEth, batchGreg, formatted1, formatted2, formatted3, formatted4, formatted5,
   monthName, wdName, wdName2, parsed, validE, validG, leapE, leapG, daysE, daysG,
   localeData, localesCount, amEra, jsOpts, parsedEth, parsedGreg, gregIso, jsDate,
-  nextMonth, deltaDays, cal,
+  nextMonth, nextYear, deltaDays, cal,
 ];
 `;
 

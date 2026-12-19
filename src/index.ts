@@ -38,6 +38,7 @@ export {
 export {
   addDays,
   addMonths,
+  addYears,
   diffDays,
 } from './arithmetic.js';
 

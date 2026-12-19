@@ -179,6 +179,61 @@ export function addMonths(
 }
 
 /**
+ * Adds a signed number of years to a calendar date, clamping leap days when necessary.
+ *
+ * Preserves `month` and `day` when valid in the target year; otherwise clamps `day`
+ * to the last valid day of that month:
+ * - Gregorian Feb 29 in a leap year → Feb 28 in a common year.
+ * - Ethiopian Pagume 6 in a leap year → Pagume 5 in a common year.
+ *
+ * Never mutates input objects.
+ *
+ * @param date Starting date in the specified calendar
+ * @param years Signed integer year offset (negative subtracts years)
+ * @param options Explicit calendar selection (`{ calendar: 'ethiopian' | 'gregorian' }`)
+ * @returns New {@link CalendarDate} in the same calendar system
+ * @throws TypeError on invalid argument types, malformed input, or non-integer offsets
+ * @throws RangeError on invalid dates, unsupported calendar, unsafe offsets, or out-of-range target years
+ */
+export function addYears(
+  date: DateInput,
+  years: number,
+  options: CalendarOptions
+): CalendarDate {
+  const calendar = resolveCalendarSystem(options);
+  assertSafeIntegerOffset(years, 'Year offset');
+
+  const { year, month, day } = parseDateInput(date);
+  if (calendar === 'ethiopian') {
+    assertValidEthiopianDate(year, month, day);
+  } else {
+    assertValidGregorianDate(year, month, day);
+  }
+
+  const targetYear = year + years;
+  if (!Number.isSafeInteger(targetYear)) {
+    throw new RangeError(
+      `Resulting year (${targetYear}) exceeds JavaScript safe integer precision.`
+    );
+  }
+  if (targetYear < MIN_SUPPORTED_YEAR || targetYear > MAX_SUPPORTED_YEAR) {
+    throw new RangeError(
+      `Resulting ${calendar} year ${targetYear} is outside supported range [${MIN_SUPPORTED_YEAR}, ${MAX_SUPPORTED_YEAR}].`
+    );
+  }
+
+  const maxDay = calendar === 'ethiopian'
+    ? getEthiopianDaysInMonth(targetYear, month)
+    : getGregorianDaysInMonth(targetYear, month);
+
+  return {
+    year: targetYear,
+    month,
+    day: Math.min(day, maxDay),
+  };
+}
+
+/**
  * Calculates the signed number of calendar days from `start` to `end` (`end - start`)
  * using O(1) JDN arithmetic.
  *

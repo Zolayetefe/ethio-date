@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addDays,
   addMonths,
+  addYears,
   diffDays,
   toEthiopian,
   toGregorian,
@@ -195,4 +196,46 @@ test('addMonths validates inputs, offsets, and year boundaries', () => {
   assert.throws(() => addMonths({ year: 9999, month: 13, day: 1 }, 1, ETH), (err) => err instanceof RangeError);
   assert.throws(() => addMonths('0001-01-01', -1, GREG), (err) => err instanceof RangeError);
   assert.throws(() => addMonths('9999-12-31', 1, GREG), (err) => err instanceof RangeError);
+});
+
+test('addYears handles leap-day clamping across Gregorian and Ethiopian calendars', () => {
+  // Normal year offsets
+  assert.deepEqual(addYears({ year: 2019, month: 2, day: 6 }, 1, ETH), { year: 2020, month: 2, day: 6 });
+  assert.deepEqual(addYears({ year: 2019, month: 2, day: 6 }, -1, ETH), { year: 2018, month: 2, day: 6 });
+  assert.deepEqual(addYears('2026-10-16', 5, GREG), { year: 2031, month: 10, day: 16 });
+  assert.deepEqual(addYears('2026-10-16', -5, GREG), { year: 2021, month: 10, day: 16 });
+
+  // Gregorian Feb 29 -> common year Feb 28; leap -> leap preserves Feb 29
+  assert.deepEqual(addYears('2024-02-29', 1, GREG), { year: 2025, month: 2, day: 28 });
+  assert.deepEqual(addYears('2024-02-29', -1, GREG), { year: 2023, month: 2, day: 28 });
+  assert.deepEqual(addYears('2024-02-29', 4, GREG), { year: 2028, month: 2, day: 29 });
+  assert.deepEqual(addYears('2000-02-29', -100, GREG), { year: 1900, month: 2, day: 28 });
+  assert.deepEqual(addYears('2000-02-29', 100, GREG), { year: 2100, month: 2, day: 28 });
+  assert.deepEqual(addYears('2000-02-29', 400, GREG), { year: 2400, month: 2, day: 29 });
+
+  // Ethiopian Pagume 6 -> common year Pagume 5; leap -> leap preserves Pagume 6
+  assert.deepEqual(addYears({ year: 2015, month: 13, day: 6 }, 1, ETH), { year: 2016, month: 13, day: 5 });
+  assert.deepEqual(addYears({ year: 2015, month: 13, day: 6 }, -1, ETH), { year: 2014, month: 13, day: 5 });
+  assert.deepEqual(addYears({ year: 2015, month: 13, day: 6 }, 4, ETH), { year: 2019, month: 13, day: 6 });
+
+  // Annual renewal immutability check (offset 0 returns a new copy)
+  const eth = { year: 2015, month: 13, day: 6 };
+  const snap = { ...eth };
+  const same = addYears(eth, 0, ETH);
+  assert.notEqual(same, eth);
+  assert.deepEqual(same, eth);
+  assert.deepEqual(eth, snap);
+});
+
+test('addYears validates inputs, offsets, and supported year boundaries', () => {
+  assert.throws(() => addYears('2026-10-16', 1), (err) => err instanceof TypeError);
+  assert.throws(() => addYears('2026-10-16', 1.5, GREG), (err) => err instanceof TypeError);
+  assert.throws(() => addYears('2026-10-16', NaN, GREG), (err) => err instanceof TypeError);
+  assert.throws(() => addYears('2026-10-16', 1, { calendar: 'invalid' }), (err) => err instanceof RangeError);
+  assert.throws(() => addYears('2026-10-16', Number.MAX_SAFE_INTEGER, GREG), (err) => err instanceof RangeError);
+  assert.throws(() => addYears({ year: 2016, month: 13, day: 6 }, 1, ETH), (err) => err instanceof RangeError);
+  assert.throws(() => addYears({ year: 1, month: 1, day: 1 }, -1, ETH), (err) => err instanceof RangeError);
+  assert.throws(() => addYears({ year: 9999, month: 1, day: 1 }, 1, ETH), (err) => err instanceof RangeError);
+  assert.throws(() => addYears('0001-01-01', -1, GREG), (err) => err instanceof RangeError);
+  assert.throws(() => addYears('9999-12-31', 1, GREG), (err) => err instanceof RangeError);
 });
